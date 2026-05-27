@@ -14,4 +14,7 @@ Group Members:
 **Naga Bheemesh Reddy Guda** - Frontend Developer  
 
 ---  
+## Backend
 
+The project is aimed to run as a microservice web app. Main tools used are TypeScript  
+Node.js and PostgreSQL. 

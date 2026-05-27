@@ -1,0 +1,23 @@
+{
+  "name": "user-service",
+  "version": "1.0.0",
+  "description": "User management service",
+  "license": "MIT",
+  "author": "Adithya Dinesh , Gilbert Kozanowski",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "test": "",
+    "start": "NODE_ENV=development nodemon app.js",
+    "prod": "NODE_ENV=production node app.js",
+    "stage": "NODE_ENV=stage node app.js",
+    "qa": "NODE_ENV=qa node app.js"
+  },
+  "devDependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14",
+    "i18next-http-middleware": "^3.2.1"
+  }
+}

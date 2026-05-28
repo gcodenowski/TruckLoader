@@ -88,13 +88,13 @@ module.exports = (app) => {
 				throw error
 			}
 
-			// Validate controller
-			allowedControllers.push('cloud-services')
-			if (!allowedControllers.includes(controllerName)) {
-				const error = new Error('Invalid controller.')
-				error.statusCode = 400
-				throw error
-			}
+			// // Validate controller
+			// allowedControllers.push('cloud-services')
+			// if (!allowedControllers.includes(controllerName)) {
+			// 	const error = new Error('Invalid controller.')
+			// 	error.statusCode = 400
+			// 	throw error
+			// }
 		} catch (error) {
 			return next(error)
 		}
@@ -154,10 +154,8 @@ module.exports = (app) => {
 		}
 		if (controllerResponse) {
 			res.status(controllerResponse.statusCode).json({
-				responseCode: controllerResponse.responseCode,
-				message: req.t(controllerResponse.message),
+				message: controllerResponse.message,
 				result: controllerResponse.result,
-				meta: controllerResponse.meta,
 			})
 		}
 	}

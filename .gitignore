@@ -1,3 +1,4 @@
 user/src/.env
 user/src/node_modules/*
 user/src/package-lock.json
+user/package-lock.json

@@ -15,16 +15,11 @@ Group Members:
 
 ---  
 
-## Project's Architecture
+## Project's Architecture  
 
-The project is built following the MVC design pattern.  
+The project is microservice-based.  
+There are two main microservices:  
+**-User Service**  
+**-Scheduler Service**  
 
-The Model: PostgreSQL DB holding data on the trucks, loading times  
-and loading bays.  
-
-The Controller: Controller processes the requests using *Johnson's Algorithm*  
-or by solving the *Permutation Flow-Shop* problem.
-
-The View: This is handled in the front-end as a *system dashboard* that the  
-user can interact with. It allows the user to view **truck, station and  
-shcedule** data.
+### User Service

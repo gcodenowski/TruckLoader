@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "express": "^5.2.1",
+    "tc": "^0.5.1",
     "typescript": "^6.0.3"
   }
 }

@@ -43,8 +43,8 @@ module.exports = (app) => {
 
 			const allFilesAndDirectories = getAllFilesAndDirectories(directoryPath)
 			const allowedControllers = allFilesAndDirectories
-				.filter((item) => item.type === 'file' && item.name.endsWith('.js'))
-				.map((item) => path.basename(item.name, '.js')) // Remove the ".js" extension
+				.filter((item) => item.type === 'file' && item.name.endsWith('.ts'))
+				.map((item) => path.basename(item.name, '.ts')) // Remove the ".ts" extension
 
 			const allowedVersions = allFilesAndDirectories
 				.filter((item) => item.type === 'directory')
@@ -127,7 +127,7 @@ module.exports = (app) => {
 						req.params.controller +
 						'/' +
 						req.params.file +
-						'.js'
+						'.ts'
 				)
 				if (folderExists) {
 					controller = require(`../controllers/${version}/${controllerName}/${file}`)

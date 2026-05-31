@@ -1,0 +1,125 @@
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.login-card {
+  background: var(--white);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  width: 380px;
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue-l);
+    font-size: 20px;
+  }
+
+  .logo-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--text-s);
+  }
+}
+
+.login-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.login-sub {
+  font-size: 13px;
+  color: var(--text-s);
+  margin-bottom: 28px;
+}
+
+.login-error {
+  font-size: 12px;
+  color: var(--red-d);
+  background: var(--red-l);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 16px;
+
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-s);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  input {
+    padding: 10px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    font-family: inherit;
+    width: 100%;
+    transition: border-color .12s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(24, 95, 165, .1);
+    }
+  }
+}
+
+.login-btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--blue);
+  color: var(--blue-l);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+
+  &:hover {
+    background: var(--navy);
+  }
+}

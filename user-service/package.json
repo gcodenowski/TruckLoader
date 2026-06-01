@@ -1,6 +1,7 @@
 {
   "name": "truckloaderbackend",
   "version": "1.0.0",
+  "type": "module",
   "description": "Truck Loading Program for CO7051, improves truck loading efficiency by using a job-shop algorithm",
   "keywords": [
     "TypeScript",

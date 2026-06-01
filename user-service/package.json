@@ -21,7 +21,6 @@
   },
   "license": "MIT",
   "author": "Adithya Dinesh, Gilbert Kozanowski, Smit Aryal, Naga Bheemesh Reddy Guda",
-  "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -33,6 +32,9 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@types/node": "^25.9.1"
+    "@types/node": "^25.9.1",
+    "@types/body-parser": "^1.19.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6"
   }
 }

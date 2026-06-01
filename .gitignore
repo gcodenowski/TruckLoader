@@ -1,4 +1,3 @@
-user/src/.env
-user/src/node_modules/*
-user/src/package-lock.json
-package-lock.json
+user-service/.env
+user-service/src/node_modules/*
+user-service/src/package-lock.json

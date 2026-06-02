@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import express from "express";
 import type { Application, Request, Response, NextFunction } from "express";
+import type { ParamsDictionary } from "express-serve-static-core";
 import validator from "../middlewares/validator.js";
 
 // TypeScript shape definitions to get proper type checking
@@ -28,14 +29,6 @@ interface AppError extends Error {
   statusCode?: number;
   responseCode?: string;
   data?: unknown;
-}
-
-interface RouteParams {
-  version: string;
-  controller: string;
-  method: string;
-  file?: string;
-  id?: string;
 }
 
 declare const PROJECT_ROOT_DIRECTORY: string;
@@ -95,24 +88,26 @@ async function getAllowedControllers(
 }
 
 async function router(
-  req: Request<RouteParams>,
+  req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   let controllerResponse: ControllerResponse | undefined;
 
   // Sanitise the URLs for version, controller and file
-  const version = (req.params.version?.match(/^v\d+$/) || [])[0];
+  const version = ((req.params.version as string)?.match(/^v\d+$/) || [])[0];
 
-  const controllerName = (req.params.controller.match(/^[a-zA-Z0-9_-]+$/) ||
-    [])[0];
+  const controllerName = ((req.params.controller as string).match(
+    /^[a-zA-Z0-9_-]+$/,
+  ) || [])[0];
 
   // This checks whether the file exists at all, becuase file is optional
   const file = req.params.file
-    ? (req.params.file.match(/^[a-zA-Z0-9_-]+$/) || [])[0]
+    ? ((req.params.file as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0]
     : null;
 
-  const method = (req.params.method.match(/^[a-zA-Z0-9_-]+$/) || [])[0];
+  const method = ((req.params.method as string).match(/^[a-zA-Z0-9_-]+$/) ||
+    [])[0];
 
   try {
     if (!version || !controllerName || !method || (req.params.file && !file)) {

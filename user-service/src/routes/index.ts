@@ -2,7 +2,7 @@
  * name : routes
  * author : Adithya Dinesh
  * Date : 27-May-2026
- * Description : Routes for available service
+ * Description : Dynamic router for new services
  */
 
 import fs from "fs";

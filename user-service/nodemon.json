@@ -2,5 +2,5 @@
   "watch": ["src"],
   "ignore": ["src/**/*.spec.ts"],
   "ext": "ts, json",
-  "exec": "ts-node ./src/routes/index.ts"
+  "exec": "ts-node ./app.ts"
 }

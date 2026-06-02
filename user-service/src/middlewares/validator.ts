@@ -1,16 +1,43 @@
-/**
- * name : middlewares/validator
- * author : Adithya Dinesh
- * Date : 27-May-2026
- * Description : Contains logic to call required validator from validators directory to validate request data
- */
+import type { Request, Response, NextFunction } from "express";
 
-module.exports = (req, res, next) => {
-	try {
-		const version = (req.params.version.match(/^v\d+$/) || [])[0] // Match version like v1, v2, etc.
-		const controllerName = (req.params.controller.match(/^[a-zA-Z0-9_-]+$/) || [])[0] // Allow only alphanumeric characters, underscore, and hyphen
-		const method = (req.params.method.match(/^[a-zA-Z0-9]+$/) || [])[0] // Allow only alphanumeric characters
-		require(`@validators/${version}/${controllerName}`)[method](req)
-	} catch {}
-	next()
+export default function validator(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  // Sanitise parameters using regex
+  try {
+    const version =
+      typeof req.params.version === "string"
+        ? (req.params.version.match(/^v\d+$/) || [])[0]
+        : undefined;
+
+    const controllerName =
+      typeof req.params.controller === "string"
+        ? (req.params.controller.match(/^[a-zA-Z0-9_-]+$/) || [])[0]
+        : undefined;
+
+    const method =
+      typeof req.params.method === "string"
+        ? (req.params.method.match(/^[a-zA-Z0-9]+$/) || [])[0]
+        : undefined;
+
+    // Catch any invalid params
+    if (!version || !controllerName || !method) {
+      throw new Error("Invalid Parameters!");
+    }
+
+    const validatorModule = require(`./${version}/${controllerName}`);
+    if (validatorModule && typeof validatorModule[method] === "function") {
+      validatorModule[method](req);
+    }
+  } catch (error: any) {
+    // Returns a 400 status code and stops the req cycle
+    return res.status(400).json({
+      message: error.message || "Invalid Parameters!",
+      status: "error",
+    });
+  }
+
+  next();
 }

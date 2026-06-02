@@ -1,3 +1,7 @@
+/* Validator middleware that verifies the
+ * URL parameters before passing them to the controllers
+ */
+
 import type { Request, Response, NextFunction } from "express";
 
 export default function validator(

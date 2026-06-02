@@ -1,9 +1,4 @@
-/**
- * name : routes
- * author : Adithya Dinesh
- * Date : 27-May-2026
- * Description : Dynamic router for new services
- */
+// Dynamic Router
 
 import fs from "fs";
 import path from "path";
@@ -11,6 +6,7 @@ import express from "express";
 import type { Application, Request, Response, NextFunction } from "express";
 import validator from "../middlewares/validator.js";
 
+// TypeScript shape definitions to get proper type checking
 interface FileSystemItem {
   name: string;
   type: "file" | "directory";
@@ -34,8 +30,18 @@ interface AppError extends Error {
   data?: unknown;
 }
 
+interface RouteParams {
+  version: string;
+  controller: string;
+  method: string;
+  file?: string;
+  id?: string;
+}
+
 declare const PROJECT_ROOT_DIRECTORY: string;
 
+// Recursive function that scans the controllers/ directory and
+// returns two lists, all .ts files and all versions
 async function getAllowedControllers(
   directoryPath: string,
 ): Promise<AllowedControllers> {
@@ -43,10 +49,12 @@ async function getAllowedControllers(
     const getAllFilesAndDirectories = (dir: string): FileSystemItem[] => {
       let filesAndDirectories: FileSystemItem[] = [];
 
+      // Reads the contents of a dir and returns an array of names
       fs.readdirSync(dir).forEach((item) => {
         const itemPath = path.join(dir, item);
         const stat = fs.statSync(itemPath);
 
+        // Recursion to gather all files from a directory
         if (stat.isDirectory()) {
           filesAndDirectories.push({
             name: item,
@@ -70,6 +78,7 @@ async function getAllowedControllers(
 
     const allFilesAndDirectories = getAllFilesAndDirectories(directoryPath);
 
+    // Filering the results, allowedControllers keeps only .ts files
     const allowedControllers = allFilesAndDirectories
       .filter((item) => item.type === "file" && item.name.endsWith(".ts"))
       .map((item) => path.basename(item.name, ".ts"));
@@ -86,18 +95,23 @@ async function getAllowedControllers(
 }
 
 async function router(
-  req: Request,
+  req: Request<RouteParams>,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   let controllerResponse: ControllerResponse | undefined;
 
-  const version = (req.params.version.match(/^v\d+$/) || [])[0];
+  // Sanitise the URLs for version, controller and file
+  const version = (req.params.version?.match(/^v\d+$/) || [])[0];
+
   const controllerName = (req.params.controller.match(/^[a-zA-Z0-9_-]+$/) ||
     [])[0];
+
+  // This checks whether the file exists at all, becuase file is optional
   const file = req.params.file
     ? (req.params.file.match(/^[a-zA-Z0-9_-]+$/) || [])[0]
     : null;
+
   const method = (req.params.method.match(/^[a-zA-Z0-9_-]+$/) || [])[0];
 
   try {
@@ -169,9 +183,11 @@ async function router(
   }
 }
 
+// Dynamic routing of URL's to controllers
 export default (app: Application): void => {
   const base = process.env.APPLICATION_BASE_URL;
 
+  // Four patterns cover all combinations of optional file and id segments
   app.all(`${base}/:version/:controller/:method`, validator, router);
   app.all(`${base}/:version/:controller/:file/:method`, validator, router);
   app.all(`${base}/:version/:controller/:method/:id`, validator, router);

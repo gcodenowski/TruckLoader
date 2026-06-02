@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import path from "path";
 import cors from "cors";
 import bodyParser from "body-parser";
-import routes from "./routes";
+import routes from "./src/routes/index.js";
 
 dotenv.config({ path: "./.env" });
 

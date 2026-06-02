@@ -7,8 +7,9 @@
 
 import fs from "fs";
 import path from "path";
-import { Application, Request, Response, NextFunction } from "express";
-import validator from "../middlewares/validator";
+import express from "express";
+import type { Application, Request, Response, NextFunction } from "express";
+import { validator } from "../middlewares/validator.js";
 
 interface FileSystemItem {
   name: string;

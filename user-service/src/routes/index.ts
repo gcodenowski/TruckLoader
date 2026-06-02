@@ -2,10 +2,13 @@
 
 import fs from "fs";
 import path from "path";
-import express from "express";
 import type { Application, Request, Response, NextFunction } from "express";
-import type { ParamsDictionary } from "express-serve-static-core";
 import validator from "../middlewares/validator.js";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 // TypeScript shape definitions to get proper type checking
 interface FileSystemItem {
@@ -30,8 +33,6 @@ interface AppError extends Error {
   responseCode?: string;
   data?: unknown;
 }
-
-declare const PROJECT_ROOT_DIRECTORY: string;
 
 // Recursive function that scans the controllers/ directory and
 // returns two lists, all .ts files and all versions
@@ -71,7 +72,7 @@ async function getAllowedControllers(
 
     const allFilesAndDirectories = getAllFilesAndDirectories(directoryPath);
 
-    // Filering the results, allowedControllers keeps only .ts files
+    // Filtering the results, allowedControllers keeps only .ts files
     const allowedControllers = allFilesAndDirectories
       .filter((item) => item.type === "file" && item.name.endsWith(".ts"))
       .map((item) => path.basename(item.name, ".ts"));
@@ -129,32 +130,25 @@ async function router(
   }
 
   try {
-    let controller;
+    const filePath = req.params.file
+      ? fs.existsSync(
+          path.resolve(
+            __dirname,
+            "..",
+            "controllers",
+            version,
+            controllerName,
+            `${file}.ts`,
+          ),
+        )
+        ? `../controllers/${version}/${controllerName}/${file}.js`
+        : `../controllers/${version}/${controllerName}.js`
+      : `../controllers/${version}/${controllerName}.js`;
 
-    if (req.params.file) {
-      const folderExists = fs.existsSync(
-        PROJECT_ROOT_DIRECTORY +
-          "/controllers/" +
-          req.params.version +
-          "/" +
-          req.params.controller +
-          "/" +
-          req.params.file +
-          ".ts",
-      );
+    const module = await import(filePath);
+    const controller = module.default;
 
-      if (folderExists) {
-        controller = require(
-          `../controllers/${version}/${controllerName}/${file}`,
-        );
-      } else {
-        controller = require(`../controllers/${version}/${controllerName}`);
-      }
-    } else {
-      controller = require(`../controllers/${version}/${controllerName}`);
-    }
-
-    controllerResponse = new controller()[method]
+    controllerResponse = controller.prototype[method]
       ? await new controller()[method](req)
       : next();
   } catch (error) {

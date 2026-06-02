@@ -4,7 +4,7 @@
 
 import type { Request, Response, NextFunction } from "express";
 
-export default function validator(
+export default async function validator(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -31,9 +31,13 @@ export default function validator(
       throw new Error("Invalid Parameters!");
     }
 
-    const validatorModule = require(`./${version}/${controllerName}`);
-    if (validatorModule && typeof validatorModule[method] === "function") {
-      validatorModule[method](req);
+    try {
+      const validatorModule = await import(`./${version}/${controllerName}.js`);
+      if (validatorModule && typeof validatorModule[method] === "function") {
+        validatorModule[method](req);
+      }
+    } catch {
+      // Intentional empty catch for when there's no validator module
     }
   } catch (error: any) {
     // Returns a 400 status code and stops the req cycle

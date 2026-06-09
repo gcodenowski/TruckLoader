@@ -1,3 +1,4 @@
 user-service/.env
 **/node_modules/
 user-service/package-lock.json
+AGENTS.md

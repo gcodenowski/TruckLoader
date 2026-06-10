@@ -1,24 +1,43 @@
-import express from "express";
-import type { Application } from "express";
+import express, { type Request, type Response } from "express";
 import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
-import path from "path";
-import cors from "cors";
-import bodyParser from "body-parser";
 import routes from "./routes/index.js";
+import UserController from "./controllers/v1/user.js";
 
+const app = express();
 
-const app: Application = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.use(cors());
-app.use(bodyParser.urlencoded({ extended: true, limit: "50MB" }));
-app.use(bodyParser.json({ limit: "50MB" }));
+// Direct test route that bypasses the dynamic router
+app.post("/api/v1/user/auth", async (req: Request, res: Response) => {
+  console.log("Direct auth route hit");
+  console.log("body:", req.body);
 
-routes(app);
+  const userController = new UserController();
+  const controllerResponse = await userController.auth(req);
 
-app.listen(process.env.APPLICATION_PORT, () => {
-  console.info("Environment: " + process.env.APPLICATION_ENV);
-  console.info(
-    "Application is running on port: " + process.env.APPLICATION_PORT,
-  );
+  res.status(controllerResponse.statusCode).json({
+    message: controllerResponse.message,
+    result: controllerResponse.result,
+  });
 });
+
+// Your dynamic routes
+app.use(routes);
+
+// Final 404 handler — must be last
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    responseCode: "RESOURCE_ERROR",
+    message: "Requested resource not found!",
+  });
+});
+
+const port = Number(process.env.PORT) || 3000;
+
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
+
+export default app;

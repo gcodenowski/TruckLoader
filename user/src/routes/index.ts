@@ -1,16 +1,15 @@
-// Dynamic Roouter
-
+import express, { type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import path from "path";
-import type { Application, Request, Response, NextFunction } from "express";
 import validator from "../middlewares/validator.js";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
+const router = express.Router();
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// TypeScript shape definitions to get proper type checking
 interface FileSystemItem {
   name: string;
   type: "file" | "directory";
@@ -34,8 +33,6 @@ interface AppError extends Error {
   data?: unknown;
 }
 
-// Recursive function that scans the controllers/ directory and
-// returns two lists, all .ts files and all versions
 async function getAllowedControllers(
   directoryPath: string,
 ): Promise<AllowedControllers> {
@@ -43,12 +40,10 @@ async function getAllowedControllers(
     const getAllFilesAndDirectories = (dir: string): FileSystemItem[] => {
       let filesAndDirectories: FileSystemItem[] = [];
 
-      // Reads the contents of a dir and returns an array of names
       fs.readdirSync(dir).forEach((item) => {
         const itemPath = path.join(dir, item);
         const stat = fs.statSync(itemPath);
 
-        // Recursion to gather all files from a directory
         if (stat.isDirectory()) {
           filesAndDirectories.push({
             name: item,
@@ -72,7 +67,6 @@ async function getAllowedControllers(
 
     const allFilesAndDirectories = getAllFilesAndDirectories(directoryPath);
 
-    // Filtering the results, allowedControllers keeps only .ts files
     const allowedControllers = allFilesAndDirectories
       .filter((item) => item.type === "file" && item.name.endsWith(".ts"))
       .map((item) => path.basename(item.name, ".ts"));
@@ -88,27 +82,19 @@ async function getAllowedControllers(
   }
 }
 
-async function router(
+async function dynamicHandler(
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   let controllerResponse: ControllerResponse | undefined;
 
-  // Sanitise the URLs for version, controller and file
   const version = ((req.params.version as string)?.match(/^v\d+$/) || [])[0];
-
-  const controllerName = ((req.params.controller as string).match(
-    /^[a-zA-Z0-9_-]+$/,
-  ) || [])[0];
-
-  // This checks whether the file exists at all, becuase file is optional
+  const controllerName = ((req.params.controller as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0];
   const file = req.params.file
     ? ((req.params.file as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0]
     : null;
-
-  const method = ((req.params.method as string).match(/^[a-zA-Z0-9_-]+$/) ||
-    [])[0];
+  const method = ((req.params.method as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0];
 
   try {
     if (!version || !controllerName || !method || (req.params.file && !file)) {
@@ -132,14 +118,7 @@ async function router(
   try {
     const filePath = req.params.file
       ? fs.existsSync(
-        path.resolve(
-          __dirname,
-          "..",
-          "controllers",
-          version,
-          controllerName,
-          `${file}.ts`,
-        ),
+        path.resolve(__dirname, "..", "controllers", version, controllerName, `${file}.ts`),
       )
         ? `../controllers/${version}/${controllerName}/${file}.js`
         : `../controllers/${version}/${controllerName}.js`
@@ -148,9 +127,11 @@ async function router(
     const module = await import(filePath);
     const controller = module.default;
 
-    controllerResponse = controller.prototype[method]
-      ? await new controller()[method](req)
-      : next();
+    if (!controller?.prototype?.[method]) {
+      return next();
+    }
+
+    controllerResponse = await new controller()[method](req);
   } catch (error) {
     return next(error);
   }
@@ -172,26 +153,9 @@ async function router(
   }
 }
 
-// Dynamic routing of URL's to controllers
-export default (app: Application): void => {
-  const base = process.env.APPLICATION_BASE_URL;
+router.all("/:version/:controller/:method", validator, dynamicHandler);
+router.all("/:version/:controller/:file/:method", validator, dynamicHandler);
+router.all("/:version/:controller/:method/:id", validator, dynamicHandler);
+router.all("/:version/:controller/:file/:method/:id", validator, dynamicHandler);
 
-  // Add a specific route for /user/auth
-  // app.post(`${base}/v1/user/auth`, validator, async (req: Request, res: Response) => {
-  //  const userController = new UserController();
-  //   await userController.auth(req, res);
-  // });
-
-  // Four patterns cover all combinations of optional file and id segments
-  app.all(`${base}/:version/:controller/:method`, validator, router);
-  app.all(`${base}/:version/:controller/:file/:method`, validator, router);
-  app.all(`${base}/:version/:controller/:method/:id`, validator, router);
-  app.all(`${base}/:version/:controller/:file/:method/:id`, validator, router);
-
-  app.use((_req: Request, res: Response) => {
-    res.status(404).json({
-      responseCode: "RESOURCE_ERROR",
-      message: "Requested resource not found!",
-    });
-  });
-};
+export default router;

@@ -6,7 +6,6 @@ import type { Application, Request, Response, NextFunction } from "express";
 import validator from "../middlewares/validator.js";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
-import UserController from "../controllers/v1/user.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -133,15 +132,15 @@ async function router(
   try {
     const filePath = req.params.file
       ? fs.existsSync(
-          path.resolve(
-            __dirname,
-            "..",
-            "controllers",
-            version,
-            controllerName,
-            `${file}.ts`,
-          ),
-        )
+        path.resolve(
+          __dirname,
+          "..",
+          "controllers",
+          version,
+          controllerName,
+          `${file}.ts`,
+        ),
+      )
         ? `../controllers/${version}/${controllerName}/${file}.js`
         : `../controllers/${version}/${controllerName}.js`
       : `../controllers/${version}/${controllerName}.js`;

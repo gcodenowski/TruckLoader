@@ -23,3 +23,5 @@ There are two main microservices:
 **-Scheduler Service**  
 
 ### User Service
+
+## Dependencies Used

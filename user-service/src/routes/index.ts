@@ -1,4 +1,4 @@
-// Dynamic Router
+// Dynamic Roouter
 
 import fs from "fs";
 import path from "path";
@@ -6,6 +6,7 @@ import type { Application, Request, Response, NextFunction } from "express";
 import validator from "../middlewares/validator.js";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
+import UserController from "../controllers/v1/user.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -175,6 +176,12 @@ async function router(
 // Dynamic routing of URL's to controllers
 export default (app: Application): void => {
   const base = process.env.APPLICATION_BASE_URL;
+
+  // Add a specific route for /user/auth
+  // app.post(`${base}/v1/user/auth`, validator, async (req: Request, res: Response) => {
+  //  const userController = new UserController();
+  //   await userController.auth(req, res);
+  // });
 
   // Four patterns cover all combinations of optional file and id segments
   app.all(`${base}/:version/:controller/:method`, validator, router);

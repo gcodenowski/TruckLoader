@@ -1,11 +1,11 @@
 import express, { Application } from "express";
 import dotenv from "dotenv";
+dotenv.config({ path: "./.env" });
 import path from "path";
 import cors from "cors";
 import bodyParser from "body-parser";
 import routes from "./src/routes/index.js";
 
-dotenv.config({ path: "./.env" });
 
 const app: Application = express();
 

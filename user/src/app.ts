@@ -3,11 +3,10 @@ import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
 import routes from "./routes/index.js";
 
+// express app declaration and body parsers
 const app = express();
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 
 // dynamic routes
 app.use("/api", routes);
@@ -20,7 +19,6 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     result: err.result || null,
   });
 });
-
 
 // Final 404 handler
 app.use((_req: Request, res: Response) => {

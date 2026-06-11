@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { Request } from "express";
 
 // Create mock users until the database is implemented
 const mockUsers = [
@@ -8,7 +8,7 @@ const mockUsers = [
 ];
 
 export default class UserController {
-  auth = async (req: Request) => {
+  async auth(req: Request) {
     const { username, password } = req.body;
 
     if (!username || !password) {
@@ -31,6 +31,7 @@ export default class UserController {
       };
     }
 
+    // mock token - can be replaced once we have the db up
     const token = "mock_jwt_" + user.id;
 
     return {
@@ -41,5 +42,5 @@ export default class UserController {
         user: { id: user.id, username: user.username, role: user.role },
       },
     };
-  };
+  }
 }

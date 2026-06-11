@@ -1,4 +1,8 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import fs from "fs";
 import path from "path";
 import validator from "../middlewares/validator.js";
@@ -33,6 +37,10 @@ interface AppError extends Error {
   data?: unknown;
 }
 
+/*
+ * Scans the controllers directory and returns a list of valid
+ * controller filenames and version subdirectories.
+ */
 async function getAllowedControllers(
   directoryPath: string,
 ): Promise<AllowedControllers> {
@@ -82,6 +90,19 @@ async function getAllowedControllers(
   }
 }
 
+/*
+* DYnamically resolves and invokes a controller method based on URL parametersl
+*
+*    Supports the following route patterns:
+*   /:version/:controller/:method
+*   /:version/:controller/:file/:method
+*   /:version/:controller/:method/:id
+*   /:version/:controller/:file/:method/:id
+*
+* Expects the controller to be a default-exported class with the target
+* method as an instance method that accepts a Request and returns a
+* ControllerResponse.
+*/
 async function dynamicHandler(
   req: Request,
   res: Response,
@@ -89,12 +110,16 @@ async function dynamicHandler(
 ): Promise<void> {
   let controllerResponse: ControllerResponse | undefined;
 
+  // Sanitising URL params with regex before using them in file paths
   const version = ((req.params.version as string)?.match(/^v\d+$/) || [])[0];
-  const controllerName = ((req.params.controller as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0];
+  const controllerName = ((req.params.controller as string).match(
+    /^[a-zA-Z0-9_-]+$/,
+  ) || [])[0];
   const file = req.params.file
     ? ((req.params.file as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0]
     : null;
-  const method = ((req.params.method as string).match(/^[a-zA-Z0-9_-]+$/) || [])[0];
+  const method = ((req.params.method as string).match(/^[a-zA-Z0-9_-]+$/) ||
+    [])[0];
 
   try {
     if (!version || !controllerName || !method || (req.params.file && !file)) {
@@ -104,6 +129,7 @@ async function dynamicHandler(
     }
 
     const directoryPath = path.resolve(__dirname, "..", "controllers");
+
     const { allowedVersions } = await getAllowedControllers(directoryPath);
 
     if (!allowedVersions.includes(version)) {
@@ -115,27 +141,25 @@ async function dynamicHandler(
     return next(error);
   }
 
+  // Dynamically import the controller and invoke the requested method
   try {
-    const filePath = req.params.file
-      ? fs.existsSync(
-        path.resolve(__dirname, "..", "controllers", version, controllerName, `${file}.ts`),
-      )
-        ? `../controllers/${version}/${controllerName}/${file}.js`
-        : `../controllers/${version}/${controllerName}.js`
-      : `../controllers/${version}/${controllerName}.js`;
+    const resolvedImportPath = `../controllers/${version}/${controllerName}.js`;
 
-    const module = await import(filePath);
+    const module = await import(resolvedImportPath);
+
     const controller = module.default;
 
-    if (!controller?.prototype?.[method]) {
+    const instance = new controller();
+    if (typeof instance[method] !== "function") {
       return next();
     }
 
-    controllerResponse = await new controller()[method](req);
+    controllerResponse = await instance[method](req);
   } catch (error) {
     return next(error);
   }
 
+  // Pass the non-2XX responses to the handler
   if (
     controllerResponse &&
     controllerResponse.statusCode !== 200 &&
@@ -156,6 +180,10 @@ async function dynamicHandler(
 router.all("/:version/:controller/:method", validator, dynamicHandler);
 router.all("/:version/:controller/:file/:method", validator, dynamicHandler);
 router.all("/:version/:controller/:method/:id", validator, dynamicHandler);
-router.all("/:version/:controller/:file/:method/:id", validator, dynamicHandler);
+router.all(
+  "/:version/:controller/:file/:method/:id",
+  validator,
+  dynamicHandler,
+);
 
 export default router;

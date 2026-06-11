@@ -1,32 +1,28 @@
-import express, { type Request, type Response } from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
 import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
 import routes from "./routes/index.js";
-import UserController from "./controllers/v1/user.js";
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Direct test route that bypasses the dynamic router
-app.post("/api/v1/user/auth", async (req: Request, res: Response) => {
-  console.log("Direct auth route hit");
-  console.log("body:", req.body);
 
-  const userController = new UserController();
-  const controllerResponse = await userController.auth(req);
+// dynamic routes
+app.use("/api", routes);
 
-  res.status(controllerResponse.statusCode).json({
-    message: controllerResponse.message,
-    result: controllerResponse.result,
+// Internal server error check
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    message: err.message || "Internal server error",
+    result: err.result || null,
   });
 });
 
-// Your dynamic routes
-app.use(routes);
 
-// Final 404 handler — must be last
+// Final 404 handler
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
     responseCode: "RESOURCE_ERROR",

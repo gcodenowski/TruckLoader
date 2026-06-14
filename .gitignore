@@ -1,4 +1,4 @@
-user/src/.env
+**/.env
 **/node_modules/
-user/src/package-lock.json
+**/package-lock.json
 AGENTS.md

@@ -11,7 +11,7 @@
     <p class="login-sub">Sign in to your admin account to continue</p>
     <form (ngSubmit)="submit()">
       @if (error()) {
-        <div class="login-error"><i class="ti ti-alert-circle"></i> {{ error() }}</div>
+      <div class="login-error"><i class="ti ti-alert-circle"></i> {{ error() }}</div>
       }
       <div class="field-group">
         <label>Email address</label>

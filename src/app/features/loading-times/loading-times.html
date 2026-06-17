@@ -1,5 +1,131 @@
 <div class="page-hdr">
   <div>
     <div class="page-title">Loading times</div>
+    <div class="page-sub">Loading duration (minutes) per station and truck type</div>
+  </div>
+  <button class="btn btn-primary" (click)="openAdd()">
+    <i class="ti ti-plus"></i> Add Station
+  </button>
+</div>
+
+<div class="table-card">
+  <div class="table-toolbar">
+    <span class="table-toolbar-title">Station Loading Times</span>
+    <span class="table-meta">{{ rows().length }} stations</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%">Station</th>
+        @for (t of types; track t.id) {
+        <th>{{ t.name }}</th>
+        }
+        <th>Status</th>
+        <th style="text-align:right">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.station.id) {
+      <tr [class.disabled-row]="!row.station.isActive">
+        <td class="station-name">
+          {{ row.station.name }}
+          <span class="station-code">{{ row.station.code }}</span>
+        </td>
+        @for (t of types; track t.id) {
+        <td>{{ durationFor(row, t.id) !== null ? durationFor(row, t.id) + ' min' : '—' }}</td>
+        }
+        <td>
+          <span class="badge" [class.badge-green]="row.station.isActive" [class.badge-gray]="!row.station.isActive">
+            {{ row.station.isActive ? 'Active' : 'Disabled' }}
+          </span>
+        </td>
+        <td style="text-align:right">
+          <button class="icon-btn" title="Edit station" (click)="openEdit(row)">
+            <i class="ti ti-edit"></i>
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showAddStation()) {
+<div class="modal-overlay" (click)="showAddStation.set(false)">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <span class="modal-title">Add station</span>
+      <button class="icon-btn" (click)="showAddStation.set(false)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Station name</label>
+        <input type="text" [ngModel]="newName()" (ngModelChange)="newName.set($event)" name="name"
+          placeholder="e.g. Station D">
+      </div>
+      <div class="field">
+        <label>Code</label>
+        <input type="text" [ngModel]="newCode()" (ngModelChange)="newCode.set($event)" name="code"
+          placeholder="e.g. Sat-D">
+      </div>
+      <div class="field">
+        <label>Loading times <span class="opt">(minutes)</span></label>
+        <div class="dur-grid">
+          @for (t of types; track t.id) {
+          <div class="dur-cell">
+            <span class="dur-label">{{ t.name }}</span>
+            <input type="number" min="0" [ngModel]="newDurations()[t.id]"
+              (ngModelChange)="setNewDuration(t.id, $event)" name="new-dur-{{ t.id }}" placeholder="—">
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" (click)="showAddStation.set(false)">Cancel</button>
+      <button class="btn btn-primary" (click)="addStation()"><i class="ti ti-check"></i> Save station</button>
+    </div>
   </div>
 </div>
+}
+
+@if (editingId()) {
+<div class="modal-overlay" (click)="editingId.set(null)">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <span class="modal-title">Edit station</span>
+      <button class="icon-btn" (click)="editingId.set(null)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Station name</label>
+        <input type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" name="edit-name">
+      </div>
+      <div class="field">
+        <label>Code</label>
+        <input type="text" [ngModel]="editCode()" (ngModelChange)="editCode.set($event)" name="edit-code">
+      </div>
+      <div class="field">
+        <label>Loading times <span class="opt">(minutes)</span></label>
+        <div class="dur-grid">
+          @for (t of types; track t.id) {
+          <div class="dur-cell">
+            <span class="dur-label">{{ t.name }}</span>
+            <input type="number" min="0" [ngModel]="editDurations()[t.id]"
+              (ngModelChange)="setEditDuration(t.id, $event)" name="edit-dur-{{ t.id }}" placeholder="—">
+          </div>
+          }
+        </div>
+      </div>
+      <label class="toggle-field">
+        <input type="checkbox" [ngModel]="editActive()" (ngModelChange)="editActive.set($event)" name="edit-active">
+        <span>Active</span>
+      </label>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" (click)="editingId.set(null)">Cancel</button>
+      <button class="btn btn-primary" (click)="saveEdit()"><i class="ti ti-check"></i> Save changes</button>
+    </div>
+  </div>
+</div>
+}

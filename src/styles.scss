@@ -1,162 +1,270 @@
 @use '@tabler/icons-webfont/dist/tabler-icons.scss';
 
 :root {
-  --navy:     #0C447C;
-  --blue:     #185FA5;
-  --blue-l:   #E6F1FB;
-  --blue-m:   #B5D4F4;
-  --teal-d:   #085041;
-  --teal-l:   #E1F5EE;
-  --teal-m:   #5DCAA5;
-  --amber-d:  #633806;
-  --amber-l:  #FAEEDA;
-  --amber-m:  #EF9F27;
-  --green-d:  #3B6D11;
-  --green-l:  #EAF3DE;
-  --green-m:  #639922;
+  --navy: #0C447C;
+  --blue: #185FA5;
+  --blue-l: #E6F1FB;
+  --blue-m: #B5D4F4;
+  --teal-d: #085041;
+  --teal-l: #E1F5EE;
+  --teal-m: #5DCAA5;
+  --amber-d: #633806;
+  --amber-l: #FAEEDA;
+  --amber-m: #EF9F27;
+  --green-d: #3B6D11;
+  --green-l: #EAF3DE;
+  --green-m: #639922;
   --purple-d: #3C3489;
   --purple-l: #EEEDFE;
-  --red-l:    #FCEBEB;
-  --red-d:    #A32D2D;
-  --gray-d:   #444441;
-  --gray-m:   #888780;
-  --gray-l:   #F1EFE8;
-  --gray-b:   #D3D1C7;
-  --white:    #FFFFFF;
-  --bg:       #F7F6F2;
-  --text:     #1A1A1A;
-  --text-s:   #5F5E5A;
-  --text-t:   #888780;
-  --border:   rgba(0,0,0,0.12);
-  --radius:   8px;
+  --red-l: #FCEBEB;
+  --red-d: #A32D2D;
+  --gray-d: #444441;
+  --gray-m: #888780;
+  --gray-l: #F1EFE8;
+  --gray-b: #D3D1C7;
+  --white: #FFFFFF;
+  --bg: #F7F6F2;
+  --text: #1A1A1A;
+  --text-s: #5F5E5A;
+  --text-t: #888780;
+  --border: rgba(0, 0, 0, 0.12);
+  --radius: 8px;
   --radius-l: 12px;
   --sidebar-w: 220px;
-  --topbar-h:  54px;
+  --topbar-h: 54px;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html, body {
+html,
+body {
   height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 14px;
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
 }
 
-a { text-decoration: none; color: inherit; cursor: pointer; }
-button { font-family: inherit; cursor: pointer; }
-input, select { font-family: inherit; }
+a {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
 
-// ── buttons ──────────────────────────────────
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+//buttons
 .btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 16px; border-radius: var(--radius);
-  border: 0.5px solid var(--border); background: var(--white);
-  font-size: 13px; color: var(--text); font-weight: 500;
-  transition: background .12s; cursor: pointer;
-  i { font-size: 15px; }
-  &:hover { background: var(--bg); }
-  &.btn-primary {
-    background: var(--blue); color: var(--blue-l); border-color: var(--blue);
-    &:hover { background: var(--navy); border-color: var(--navy); }
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border);
+  background: var(--white);
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  transition: background .12s;
+  cursor: pointer;
+
+  i {
+    font-size: 15px;
   }
-  &.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  &:hover {
+    background: var(--bg);
+  }
+
+  &.btn-primary {
+    background: var(--blue);
+    color: var(--blue-l);
+    border-color: var(--blue);
+
+    &:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+  }
+
+  &.btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
 }
 
 .icon-btn {
-  width: 30px; height: 30px; display: inline-flex;
-  align-items: center; justify-content: center;
-  border-radius: var(--radius); border: 0.5px solid var(--border);
-  background: transparent; color: var(--text-s); font-size: 14px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--red-d);
+  font-size: 14px;
   transition: background .12s;
-  &:hover { background: var(--bg); color: var(--text); }
+
+  &:hover {
+    background: var(--bg);
+    color: var(--text);
+  }
 }
 
-// ── chips / badges ────────────────────────────
+//chips
 .chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
-  &.chip-s  { background: var(--teal-l);   color: var(--teal-d); }
-  &.chip-m  { background: var(--blue-l);   color: var(--navy); }
-  &.chip-l  { background: var(--amber-l);  color: var(--amber-d); }
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+
+  &.chip-s {
+    background: var(--teal-l);
+    color: var(--teal-d);
+  }
+
+  &.chip-m {
+    background: var(--blue-l);
+    color: var(--navy);
+  }
+
+  &.chip-l {
+    background: var(--amber-l);
+    color: var(--amber-d);
+  }
 }
 
 .badge {
-  font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600;
-  &.badge-green  { background: var(--green-l);  color: var(--green-d); }
-  &.badge-gray   { background: var(--gray-l);   color: var(--gray-d); }
-  &.badge-blue   { background: var(--blue-l);   color: var(--navy); }
-  &.badge-amber  { background: var(--amber-l);  color: var(--amber-d); }
-}
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-weight: 600;
 
-// ── station letters ───────────────────────────
-.sl {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; border-radius: 6px;
-  font-size: 12px; font-weight: 700; flex-shrink: 0;
-  &.sl-a { background: var(--purple-l); color: var(--purple-d); }
-  &.sl-b { background: var(--amber-l);  color: var(--amber-d); }
-  &.sl-c { background: var(--teal-l);   color: var(--teal-d); }
-  &.sl-d { background: var(--blue-l);   color: var(--navy); }
-}
+  &.badge-green {
+    background: var(--green-l);
+    color: var(--green-d);
+  }
 
-// ── card ──────────────────────────────────────
-.card {
-  background: var(--white); border: 0.5px solid var(--border);
-  border-radius: var(--radius-l); padding: 18px 20px; margin-bottom: 16px;
-  .card-hdr {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 16px;
-    .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  &.badge-gray {
+    background: var(--gray-l);
+    color: var(--gray-d);
+  }
+
+  &.badge-blue {
+    background: var(--blue-l);
+    color: var(--navy);
+  }
+
+  &.badge-amber {
+    background: var(--amber-l);
+    color: var(--amber-d);
   }
 }
 
-// ── page header ───────────────────────────────
+//page header
 .page-hdr {
-  display: flex; align-items: flex-start; justify-content: space-between;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   margin-bottom: 24px;
-  .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
-  .page-sub   { font-size: 13px; color: var(--text-s); margin-top: 3px; }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--text-s);
+    margin-top: 3px;
+  }
 }
 
-// ── table card ────────────────────────────────
+// table card
 .table-card {
-  background: var(--white); border: 0.5px solid var(--border);
-  border-radius: var(--radius-l); overflow: hidden; margin-bottom: 16px;
+  background: var(--white);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  margin-bottom: 16px;
+
   .table-toolbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 18px; border-bottom: 0.5px solid var(--border);
-    .table-toolbar-title { font-size: 14px; font-weight: 600; color: var(--text); }
-    .table-meta { font-size: 11px; color: var(--text-t); }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 0.5px solid var(--border);
+
+    .table-toolbar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .table-meta {
+      font-size: 11px;
+      color: var(--text-t);
+    }
   }
+
   table {
-    width: 100%; border-collapse: collapse; table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
     th {
-      text-align: left; font-size: 11px; font-weight: 700; color: var(--text-t);
-      padding: 10px 16px; border-bottom: 0.5px solid var(--border);
-      background: var(--bg); text-transform: uppercase; letter-spacing: .04em;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-t);
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--border);
+      background: var(--bg);
+      text-transform: uppercase;
+      letter-spacing: .04em;
     }
+
     td {
-      padding: 13px 16px; border-bottom: 0.5px solid var(--border);
-      color: var(--text-s); vertical-align: middle; font-size: 13px;
+      padding: 13px 16px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text-s);
+      vertical-align: middle;
+      font-size: 13px;
     }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--bg); }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg);
+    }
   }
 }
 
-// ── flow arrow ────────────────────────────────
-.flow-arrow { color: var(--text-t); font-size: 13px; }
-
-// ── hint ──────────────────────────────────────
-.hint {
-  font-size: 11px; color: var(--text-t);
-  display: flex; align-items: center; gap: 4px; padding: 4px 0;
-}
-
-// ── responsive ───────────────────────────────
+// responsive-blocking
 @media (max-width: 900px) {
-  :root { --sidebar-w: 0px; }
+  :root {
+    --sidebar-w: 0px;
+  }
 }

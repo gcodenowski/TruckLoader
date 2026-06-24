@@ -1,8 +1,19 @@
-require('dotenv').config()
+import path from 'path';
+import dotenv from 'dotenv';
+import { URL } from 'url';
+
+dotenv.config({
+  path: path.resolve(__dirname , '../.env'),
+});
+const dbUrl = new URL(process.env.DEV_DATABASE_URL || '');
 
 module.exports = {
 	development: {
-		url: process.env.DEV_DATABASE_URL,
+		username: dbUrl.username,
+    password: dbUrl.password,
+    database: dbUrl.pathname.replace('/', ''),
+    host: dbUrl.hostname,
+    port: Number(dbUrl.port),
 		dialect: 'postgres',
 		migrationStorageTableName: 'sequelize_meta',
 		define: {

@@ -13,14 +13,9 @@ module.exports = {
 				type: Sequelize.STRING,
 				allowNull: false,
 			},
-			email: {
+			username: {
 				type: Sequelize.STRING,
 				allowNull: false,
-			},
-			email_verified: {
-				type: Sequelize.STRING,
-				allowNull: false,
-				defaultValue: false,
 			},
 			status: {
 				type: Sequelize.STRING,

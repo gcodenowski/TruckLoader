@@ -1,16 +1,17 @@
-const database = require('../models/index')
-const Users = require('../models/index').User
+import db from '../models/index';
+import type { WhereOptions, FindOptions as SequelizeFindOptions } from 'sequelize';
+import type { User } from '../models/user';
 
-interface FindOptions {
+interface FindOneOptions extends Omit<SequelizeFindOptions, 'where' | 'raw'> {
   [key: string]: any;
 }
 
-export const findOne = async (
-  filter: Record<string, any>,
-  options: FindOptions = {},
-): Promise<any> => {
+const findOne = async (
+  filter: WhereOptions,
+  options: FindOneOptions = {},
+): Promise<User | null> => {
   try {
-    return await database.User.findOne({
+    return await (db.User as any).findOne({
       where: filter,
       ...options,
       raw: true,
@@ -19,3 +20,11 @@ export const findOne = async (
     throw error;
   }
 };
+const test = async (): Promise<User | null> => {
+  try {
+    console.log("HELLO WORLD")
+  } catch (error) {
+    throw error;
+  }
+};
+export default findOne;

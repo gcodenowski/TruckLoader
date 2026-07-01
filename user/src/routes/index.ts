@@ -7,12 +7,12 @@ import fs from "fs";
 import path from "path";
 import validator from "../middlewares/validator.js";
 import { fileURLToPath } from "url";
-import { dirname } from "path";
+// import { dirname } from "path";
 
 const router = express.Router();
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 interface FileSystemItem {
   name: string;

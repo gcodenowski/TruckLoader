@@ -33,11 +33,28 @@ interface ControllerResponse {
   result: unknown;
 }
 
+// Function to check whether the truck object is valid and has correct types
+const VALID_TYPES = ["small", "medium", "large"] as const;
+
+function isTruck(value: unknown): value is Truck {
+  if (!value || typeof value !== "object") return false;
+  const t = value as Record<string, unknown>;
+  return (
+    typeof t.id === "number" &&
+    typeof t.name === "string" &&
+    typeof t.type === "string" &&
+    (VALID_TYPES as readonly string[]).includes(t.type)
+  );
+}
+
+// Validating whether trucks are objects with an array body
 function validatePayload(req: Request): { trucks: Truck[] } | null {
   if (
     !req.body ||
     typeof req.body !== "object" ||
-    !Array.isArray(req.body.trucks)
+    !Array.isArray(req.body.trucks) ||
+    req.body.trucks.length === 0 ||
+    !req.body.trucks.every(isTruck)
   ) {
     return null;
   }

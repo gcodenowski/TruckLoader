@@ -6,7 +6,8 @@
   "author": "Gilbert Kozanowski, Adithya Dinesh",
   "type": "module",
   "main": "index.js",
-  "scripts": {
+  "scripts": {  
+    "dev": "nodemon --watch src --ext ts --exec tsx src/app.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

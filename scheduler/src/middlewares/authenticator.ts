@@ -24,13 +24,13 @@ export const authenticateAdmin = (
   const authHeader = req.headers["authorization"] as string | undefined;
   if (!authHeader) {
     res.status(401).json({ error: "Missing Authorization header" });
-    return
+    return;
   }
 
   const token = authHeader.split(" ")[1];
   if (!token) {
     res.status(401).json({ error: "Invalid Authorization header" });
-    return
+    return;
   }
 
   try {
@@ -41,7 +41,6 @@ export const authenticateAdmin = (
     next();
   } catch (err) {
     res.status(401).json({ error: "Invalid or expired token" });
-    return
+    return;
   }
-
 };

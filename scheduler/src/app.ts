@@ -1,4 +1,8 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
 import routes from "./routes/index.js";

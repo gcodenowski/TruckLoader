@@ -3,5 +3,6 @@
  */
 
 export type Truck = {
+    id: string;
     type: 'small' | 'medium' | 'large';
 }

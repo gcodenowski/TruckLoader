@@ -10,7 +10,6 @@ import type { Truck } from "../types/truck.js";
 import type { Station } from "../types/station.js";
 import type { ScheduleEntry } from "../types/scheduleEntry.js";
 
-// Compute the time a given truck takes at a specific station
 function loadTime(truck: Truck, station: Station): number {
   return station.loadingTimes[truck.type];
 }

@@ -1,0 +1,18 @@
+$kind: http-request
+name: schedule jobs
+method: POST
+url: 'http://localhost:3000/api/v2/scheduler/schedule'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "trucks": [
+        { "type": "small" },
+        { "type": "medium" },
+        { "type": "large" }
+      ]
+    }

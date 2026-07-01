@@ -11,8 +11,8 @@ body:
   content: |-
     {
       "trucks": [
-        { "type": "small" },
-        { "type": "medium" },
-        { "type": "large" }
+         { "id": 1, "name": "Suzuki Supercarry", "type": "small" },
+         { "id": 2, "name": "Ford Transit", "type": "medium" },
+         { "id": 3, "name": "MAN TGX", "type": "large" }
       ]
     }

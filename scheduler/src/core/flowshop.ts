@@ -19,6 +19,7 @@ function minProcessingTime(truck: Truck, stations: Station[]): number {
   return Math.min(...Object.values(stations).map((s) => loadTime(truck, s)));
 }
 
+// TODO: fix the algorithm to implement the correct flow shop logic
 export function scheduleJobs(
   stations: Station[],
   trucks: Truck[],

@@ -32,15 +32,4 @@ export const authenticateAdmin = (
     res.status(401).json({ error: "Invalid Authorization header" });
     return;
   }
-
-  try {
-    const payload = jwt.verify(token, process.env.ADMIN_JWT_SECRET) as {
-      id: string;
-    };
-    req.user = payload;
-    next();
-  } catch (err) {
-    res.status(401).json({ error: "Invalid or expired token" });
-    return;
-  }
 };

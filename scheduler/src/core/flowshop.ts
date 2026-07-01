@@ -9,48 +9,86 @@
 import type { Truck } from "../types/truck.js";
 import type { Station } from "../types/station.js";
 import type { ScheduleEntry } from "../types/scheduleEntry.js";
+import { stat } from "fs";
 
+// functions to keep track of loading times and total loading times
 function loadTime(truck: Truck, station: Station): number {
   return station.loadingTimes[truck.type];
 }
 
-// Determine the minimum processing time for a truck
-function minProcessingTime(truck: Truck, stations: Station[]): number {
-  return Math.min(...Object.values(stations).map((s) => loadTime(truck, s)));
+function totalProcessingTime(truck: Truck, stations: Station): number {
+  return stations.loadingTimes[truck.type];
 }
 
-// TODO: fix the algorithm to implement the correct flow shop logic
-export function scheduleJobs(
-  stations: Station[],
-  trucks: Truck[],
-): ScheduleEntry[] {
-  // Sort trucks by the smallest possible load time
-  const sortedTrucks = [...trucks].sort(
-    (a, b) => minProcessingTime(a, stations) - minProcessingTime(b, stations),
-  );
-
-  // Start time for the first truck at the first station
-  let currentTime = 0;
+// Functions to keep track of available trucks and stations, and to measure the makespan
+function computeSchedule(stations: Station[], order: Truck[]): ScheduleEntry[] {
   const schedule: ScheduleEntry[] = [];
+  const stationFreeAt = new Map<Station, number>(stations.map((s) => [s, 0]));
+  const truckFinishedAt = new Map<Truck, number>(order.map((t) => [t, 0]));
 
-  // Iterate over each station in order
   for (const station of stations) {
-    for (const truck of sortedTrucks) {
-      // How long this truck takes at the current station
+    for (const truck of order) {
       const duration = loadTime(truck, station);
+      const start = Math.max(
+        stationFreeAt.get(station)!,
+        truckFinishedAt.get(truck)!,
+      );
+      const end = start + duration;
 
-      // Record the entry
-      schedule.push({
-        truck,
-        station,
-        startTime: currentTime,
-        endTime: currentTime + duration,
-      });
+      schedule.push({ truck, station, startTime: start, endTime: end});
 
-      // Advance the clock
-      currentTime += duration;
+      stationFreeAt.set(station, end);
+      truckFinishedAt.set(truck, end);
     }
   }
 
   return schedule;
+}
+
+function makespan(stations: Station[], order: Truck[]): number {
+  const sched = computeSchedule(stations, order);
+  return Math.max(...sched.map((e) => e.endTime));
+}
+
+function nehSchedule(stations: Station[], trucks: Truck[]): Truck[] {
+  if (truck.length <= 1) return [...trucks];
+
+  const sorted = [...trucks].sort(
+    (a, b) => totalProcessingTime(b, stations) - totalProcessingTime(a, stations),
+  );
+
+  const [first, second] = sorted;
+  let sequence: Truck[] =
+    makespan(stations: Station[], order: Truck[]): number {
+      ? [first, second]
+      : [second, first];
+
+    for (let i = 2; i < sorted.length; i++) {
+      const truckToInsert = sorted[i];
+      let bestSequence: Truck[] | null = null;
+      let bestMakespan = Infinity;
+
+      for (let pos = 0; pos <= sequence.length; post++) {
+        const candidate = [
+          ...sequence.slice(0, pos),
+          truckToInsert,
+          ...sequence.slice(pos),
+        ];
+        const ms = makespan(stations, candidate);
+        if (ms < bestMakespan) {
+          bestMakespan = ms;
+          bestSequence = candidate;
+        }
+      }
+
+      sequence = bestSequence!;
+    }
+
+    return sequence;
+  }
+
+  export function scheduleJobs(stations: Station[], trucks: Truck[]): ScheduleEntry[] {
+    const optimalOrder = nehSchedule(stations, trucks);
+    return computeSchedule(stations, optimalOrder);
+  }
 }

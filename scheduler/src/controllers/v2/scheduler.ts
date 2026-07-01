@@ -7,4 +7,21 @@
 
 import type { Request, Response } from 'express';
 import type { scheduleJobs } from '../../core/flowshop.ts' // import the scheduling function
-import type { authenticator } from '../../'
+
+// Expected request payload (POST)
+interface SchedulerRequestPayload {
+    jobs: any[];
+}
+
+interface SchedulerResponse {
+    succes: boolean;
+    message?: string;
+    schedule?: any; // handled by scheduleJobs
+    error?: string;
+}
+
+function validatePayload(req: Request): SchedulerRequestPayload | null {
+    if(!req.body || typeof req.body !== 'object' || !('jobs' in req.body)) {
+        return null; // malformed request
+    }
+}

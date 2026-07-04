@@ -6,11 +6,12 @@ interface FindOneOptions extends Omit<SequelizeFindOptions, 'where' | 'raw'> {
   [key: string]: any;
 }
 
-const findOne = async (
+export const findOne = async (
   filter: WhereOptions,
   options: FindOneOptions = {},
 ): Promise<User | null> => {
   try {
+
     return await (db.User as any).findOne({
       where: filter,
       ...options,
@@ -20,11 +21,3 @@ const findOne = async (
     throw error;
   }
 };
-const test = async (): Promise<User | null> => {
-  try {
-    console.log("HELLO WORLD")
-  } catch (error) {
-    throw error;
-  }
-};
-export default findOne;

@@ -7,6 +7,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 dotenv.config({ path: "./.env" });
 import routes from "./routes/index.js";
+import db from "./database/models/index.js";
 
 // express app declaration and body parsers
 const app = express();
@@ -43,8 +44,20 @@ app.use((_req: Request, res: Response) => {
 
 const port = Number(process.env.PORT) || 3000;
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+async function start(): Promise<void> {
+  try {
+    await db.sequelize.authenticate();
+    console.log("Database connected");
+  } catch (err) {
+    console.error("Database connection failed:", err);
+    process.exit(1);
+  }
+
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+
+start();
 
 export default app;

@@ -91,6 +91,7 @@ function nehSchedule(stations: Station[], trucks: Truck[]): Truck[] {
 }
 
 export function scheduleJobs(
+  // POST /api/v2/scheduler/schedule
   stations: Station[],
   trucks: Truck[],
 ): ScheduleEntry[] {

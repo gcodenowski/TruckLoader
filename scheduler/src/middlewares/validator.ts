@@ -31,14 +31,17 @@ export default async function validator(
       throw new Error("Invalid Parameters!");
     }
 
+    let validatorModule: any;
     try {
-      const validatorModule = await import(`./${version}/${controllerName}.js`);
-      if (validatorModule && typeof validatorModule[method] === "function") {
-        validatorModule[method](req);
-      }
+      validatorModule = await import(`./${version}/${controllerName}.js`);
+      validatorModule[method](req);
     } catch {
       // Intentional empty catch for when there's no validator module
     }
+    if (validatorModule && typeof validatorModule[method] === "function") {
+      validatorModule[method](req);
+    }
+
   } catch (error: any) {
     // Returns a 400 status code and stops the req cycle
     return res.status(400).json({

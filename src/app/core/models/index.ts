@@ -59,7 +59,7 @@ export interface ScheduleStationDto {
   type: string; // "Heavy" | "Medium" | "Light" | "Tiny"
   loadingTimes: {
     small: number;
-    medium: number;sche
+    medium: number;
     large: number;
   };
 }

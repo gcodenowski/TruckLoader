@@ -62,7 +62,7 @@ function nehSchedule(stations: Station[], trucks: Truck[]): Truck[] {
   const [first, second] = sorted;
   let sequence: Truck[] =
     makespan(stations, [first!, second!]) <=
-    makespan(stations, [second!, first!])
+      makespan(stations, [second!, first!])
       ? [first!, second!]
       : [second!, first!];
 
@@ -90,8 +90,8 @@ function nehSchedule(stations: Station[], trucks: Truck[]): Truck[] {
   return sequence;
 }
 
+// POST /api/v2/scheduler/schedule
 export function scheduleJobs(
-  // POST /api/v2/scheduler/schedule
   stations: Station[],
   trucks: Truck[],
 ): ScheduleEntry[] {

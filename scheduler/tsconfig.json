@@ -15,7 +15,8 @@
     // "types": ["node"],
     // and npm install -D @types/node
 
-    // Other Outputs
+    // Other Outputs — no build step, tsx runs TS directly
+    "noEmit": true,
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,

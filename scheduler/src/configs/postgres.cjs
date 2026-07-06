@@ -28,7 +28,3 @@ module.exports = {
         dialect: "postgres",
     },
 }
-
-
-
-

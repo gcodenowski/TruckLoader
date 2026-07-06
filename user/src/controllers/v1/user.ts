@@ -14,6 +14,7 @@ export default class UserController {
       const user = await login(username,password); // call login function
       const token = user?.token || "" // fetch token
       return {
+        statusCode: 200,
         message: "Login successful",
         result: {
           token,

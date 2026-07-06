@@ -1,8 +1,9 @@
 import path from "path";
 
-module.exports = {
-	config: path.resolve('./src/configs', 'postgres.js'),
-	'models-path': path.resolve('./src/database/models'),
-	'seeders-path': path.resolve('./src/database/seeders'),
-	'migrations-path': path.resolve('./src/database/migrations'),
-}
+
+export default {
+  config: path.resolve("./src/configs", "postgres.js"),
+  "models-path": path.resolve("./src/database/models"),
+  "seeders-path": path.resolve("./src/database/seeders"),
+  "migrations-path": path.resolve("./src/database/migrations"),
+};

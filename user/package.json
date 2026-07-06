@@ -26,7 +26,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon --watch src --ext ts --exec tsx src/app.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "db:migrate": "sequelize-cli db:migrate"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

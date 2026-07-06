@@ -38,6 +38,7 @@
     "pg": "^8.22.0",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",
+    "sequelize-cli": "^6.6.5",
     "tc": "^0.5.1"
   },
   "devDependencies": {

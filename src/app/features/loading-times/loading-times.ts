@@ -23,7 +23,7 @@ export class LoadingTimesComponent {
   newDurations = signal<Record<string, number | null>>({});
 
   // Edit station modal
-  editingId = signal<string | null>(null);
+  editingId = signal<number | null>(null);
   editName = signal("");
   editCode = signal("");
   editActive = signal(true);

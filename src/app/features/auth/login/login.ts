@@ -15,7 +15,7 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
 
-  email = signal("");
+  userName = signal("");
   password = signal("");
 
   readonly loading = this.auth.loading;
@@ -26,21 +26,12 @@ export class LoginComponent {
       if (this.auth.loggedIn()) this.router.navigate(["/dashboard"]);
     });
   }
-  //basic email validation
-  private isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  }
   //submit function to call login method of auth service
   submit() {
     this.auth.clearError();
 
-    if (!this.email()) {
-      this.auth.setError("Email is required");
-      return;
-    }
-
-    if (!this.isValidEmail(this.email())) {
-      this.auth.setError("Invalid email");
+    if (!this.userName()) {
+      this.auth.setError("Username is required");
       return;
     }
 
@@ -49,6 +40,6 @@ export class LoginComponent {
       return;
     }
 
-    this.auth.login(this.email(), this.password());
+    this.auth.login(this.userName(), this.password());
   }
 }

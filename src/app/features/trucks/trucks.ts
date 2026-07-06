@@ -20,7 +20,7 @@ export class TrucksComponent {
   newReg = signal("");
   newTypeId = signal(this.svc.types[0].id);
 
-  toggle(id: string) {
+  toggle(id: number) {
     this.svc.toggleStatus(id);
   }
 

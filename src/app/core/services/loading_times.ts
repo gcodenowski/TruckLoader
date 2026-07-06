@@ -4,19 +4,19 @@ import { TrucksService } from "./trucks";
 
 const STATIONS: Station[] = [
   {
-    id: "1",
+    id: 1,
     name: "Station A",
     code: "Sat-B",
     isActive: true,
   },
   {
-    id: "2",
+    id: 2,
     name: "Station B",
     code: "Sat-B",
     isActive: true,
   },
   {
-    id: "3",
+    id: 3,
     name: "Station C",
     code: "Sat-C",
     isActive: true,
@@ -26,19 +26,19 @@ const LOADINGTIMES: LoadingTime[] = [
   // Station A
   {
     id: "LT1",
-    stationId: "1",
+    stationId: 1,
     truckTypeId: "t1",
     durationInMins: 15,
   },
   {
     id: "LT2",
-    stationId: "1",
+    stationId: 1,
     truckTypeId: "t2",
     durationInMins: 25,
   },
   {
     id: "LT3",
-    stationId: "1",
+    stationId: 1,
     truckTypeId: "t3",
     durationInMins: 40,
   },
@@ -46,19 +46,19 @@ const LOADINGTIMES: LoadingTime[] = [
   // Station B
   {
     id: "LT4",
-    stationId: "2",
+    stationId: 2,
     truckTypeId: "t1",
     durationInMins: 20,
   },
   {
     id: "LT5",
-    stationId: "2",
+    stationId: 2,
     truckTypeId: "t2",
     durationInMins: 30,
   },
   {
     id: "LT6",
-    stationId: "2",
+    stationId: 2,
     truckTypeId: "t3",
     durationInMins: 45,
   },
@@ -66,19 +66,19 @@ const LOADINGTIMES: LoadingTime[] = [
   // Station C
   {
     id: "LT7",
-    stationId: "3",
+    stationId: 3,
     truckTypeId: "t1",
     durationInMins: 18,
   },
   {
     id: "LT8",
-    stationId: "3",
+    stationId: 3,
     truckTypeId: "t2",
     durationInMins: 28,
   },
   {
     id: "LT9",
-    stationId: "3",
+    stationId: 3,
     truckTypeId: "t3",
     durationInMins: 50,
   },
@@ -114,7 +114,7 @@ export class LoadingTimeService {
     this._stations.update((list) => [
       ...list,
       {
-        id: Date.now().toString(),
+        id: Date.now(),
         code: code,
         isActive: true,
         name: name,
@@ -126,7 +126,7 @@ export class LoadingTimeService {
     code: string,
     durations: { truckTypeId: string; durationInMins: number }[],
   ) {
-    const id = Date.now().toString();
+    const id = Date.now();
     this._stations.update((list) => [
       ...list,
       { id, code, isActive: true, name },
@@ -135,18 +135,18 @@ export class LoadingTimeService {
       this.setLoadingTime(id, d.truckTypeId, d.durationInMins);
     }
   }
-  updateStation(id: string, name: string, code: string) {
+  updateStation(id: number, name: string, code: string) {
     this._stations.update((list) =>
       list.map((s) => (s.id === id ? { ...s, name, code } : s)),
     );
   }
-  toggleStationStatus(id: string) {
+  toggleStationStatus(id: number) {
     this._stations.update((list) =>
       list.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)),
     );
   }
   addLoadingTime(
-    stationId: string,
+    stationId: number,
     truckTypeId: string,
     durationInMins: number,
   ) {
@@ -160,7 +160,7 @@ export class LoadingTimeService {
       },
     ]);
   }
-  setLoadingTime(stationId: string, truckTypeId: string, durationInMins: number) {
+  setLoadingTime(stationId: number, truckTypeId: string, durationInMins: number) {
     this._loadingTimes.update((list) => {
       const exists = list.some(
         (lt) => lt.stationId === stationId && lt.truckTypeId === truckTypeId,

@@ -9,27 +9,27 @@ const TYPES: TruckType[] = [
 
 const INITIAL: Truck[] = [
   {
-    id: "tr1",
+    id: 1,
     modelName: "Suzuki Supercarry",
     registration: "BA-1-1234",
     type: TYPES[0],
     isActive: true,
   },
   {
-    id: "tr2",
+    id: 2,
     modelName: "Ford Transit",
     registration: "BA-2-5678",
     type: TYPES[1],
     isActive: true,
   },
   {
-    id: "tr3",
+    id: 3,
     modelName: "MAN TGX",
     registration: "BA-3-9012",
     type: TYPES[2],
     isActive: true,
   },
-  { id: "tr4", modelName: "Iveco Daily", type: TYPES[0], isActive: false },
+  { id: 4, modelName: "Iveco Daily", type: TYPES[0], isActive: false },
 ];
 
 @Injectable({ providedIn: "root" })
@@ -42,12 +42,12 @@ export class TrucksService {
     return this._trucks().filter((t) => t.isActive);
   }
 
-  toggleStatus(id: string) {
+  toggleStatus(id: number) {
     this._trucks.update((list) =>
       list.map((t) => (t.id === id ? { ...t, isActive: !t.isActive } : t)),
     );
   }
-  update(id: string, modelName: string) {
+  update(id: number, modelName: string) {
     this._trucks.update((list) =>
       list.map((t) => (t.id === id ? { ...t, modelName } : t)),
     );
@@ -58,7 +58,7 @@ export class TrucksService {
     this._trucks.update((list) => [
       ...list,
       {
-        id: "tr" + Date.now(),
+        id: Date.now(),
         modelName,
         registration: reg,
         type,

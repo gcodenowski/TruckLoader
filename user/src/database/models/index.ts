@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { Sequelize, DataTypes, Model, type ModelStatic } from 'sequelize';
 import process from 'process';
-import config from '../../configs/postgres.cjs';
+import config from '../../configs/postgres';
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);

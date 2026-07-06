@@ -7,7 +7,13 @@
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
 
-const dbUrl = new URL(process.env.DEV_DATABASE_URL || "");
+const url = process.env.DEV_DATABASE_URL;
+if (!url) {
+    throw new Error(
+        "DEV_DATABASE_URL is not set. Create a user/.env file with DEV_DATABASE_URL=postgres://user:pass@host:port/database"
+    );
+}
+const dbUrl = new URL(url);
 
 module.exports = {
     development: {

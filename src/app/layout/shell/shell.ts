@@ -11,9 +11,9 @@ import { AuthService } from '../../core/services/auth';
 })
 export class ShellComponent {
   navItems = [
-    { label: 'Dashboard',     icon: 'ti-layout-dashboard', route: '/dashboard' },
+    // { label: 'Dashboard',     icon: 'ti-layout-dashboard', route: '/dashboard' },
     { label: 'Truck data',    icon: 'ti-truck',            route: '/trucks' },
-    { label: 'Loading times', icon: 'ti-clock',            route: '/loading-times' },
+    // { label: 'Loading times', icon: 'ti-clock',            route: '/loading-times' },
     { label: 'Schedules',     icon: 'ti-calendar',         route: '/schedules' },
   ];
   constructor(private auth: AuthService, public router: Router) {}

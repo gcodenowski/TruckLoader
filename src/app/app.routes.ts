@@ -13,25 +13,25 @@ export const routes: Routes = [
       import("./layout/shell/shell").then((m) => m.ShellComponent),
     canActivate: [authGuard],
     children: [
-      {
-        path: "dashboard",
-        loadComponent: () =>
-          import("./features/dashboard/dashboard").then(
-            (m) => m.DashboardComponent,
-          ),
-      },
+      // {
+      //   path: "dashboard",
+      //   loadComponent: () =>
+      //     import("./features/dashboard/dashboard").then(
+      //       (m) => m.DashboardComponent,
+      //     ),
+      // },
       {
         path: "trucks",
         loadComponent: () =>
           import("./features/trucks/trucks").then((m) => m.TrucksComponent),
       },
-      {
-        path: "loading-times",
-        loadComponent: () =>
-          import("./features/loading-times/loading-times").then(
-            (m) => m.LoadingTimesComponent,
-          ),
-      },
+      // {
+      //   path: "loading-times",
+      //   loadComponent: () =>
+      //     import("./features/loading-times/loading-times").then(
+      //       (m) => m.LoadingTimesComponent,
+      //     ),
+      // },
       {
         path: "schedules",
         loadComponent: () =>
@@ -39,7 +39,7 @@ export const routes: Routes = [
             (m) => m.SchedulesComponent,
           ),
       },
-      { path: "", redirectTo: "dashboard", pathMatch: "full" },
+      { path: "", redirectTo: "trucks", pathMatch: "full" },
     ],
   },
   { path: "**", redirectTo: "/login" },

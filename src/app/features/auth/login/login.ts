@@ -23,7 +23,7 @@ export class LoginComponent {
   //effect to redirect to dashboard if already logged in
   constructor() {
     effect(() => {
-      if (this.auth.loggedIn()) this.router.navigate(["/dashboard"]);
+      if (this.auth.loggedIn()) this.router.navigate(["/trucks"]);
     });
   }
   //submit function to call login method of auth service

@@ -166,7 +166,8 @@ async function dynamicHandler(
     controllerResponse.statusCode !== 201 &&
     controllerResponse.statusCode !== 202
   ) {
-    return next(controllerResponse);
+    // Create a new error instead of just returning controllerResponse - this gives a real stakc trace instead of just POJO
+    return next(Object.assign(new Error(controllerResponse.message), controllerResponse));
   }
 
   if (controllerResponse) {

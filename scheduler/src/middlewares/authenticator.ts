@@ -9,12 +9,8 @@
 
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-import { config } from "dotenv";
 
-dotenv.config();
-
-const TEST_JWT_SECRET = process.env.TEST_JWT_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET;
 
 export const authenticateAdmin = (
   req: Request,
@@ -31,5 +27,18 @@ export const authenticateAdmin = (
   if (!token) {
     res.status(401).json({ error: "Invalid Authorization header" });
     return;
+  }
+
+  if (!JWT_SECRET) {
+    console.error("JWT_SECRET is not configured");
+    res.status(500).json({ error: "Authentication configuration error" });
+    return;
+  }
+
+  try {
+    jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired token" });
   }
 };

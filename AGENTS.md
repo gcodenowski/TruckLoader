@@ -8,24 +8,35 @@ repo/
 │   ├── package.json      # own deps
 │   ├── tsconfig.json     # own strict settings
 │   └── src/ ...
-├── user/                 # user/auth microservice
+├── user/                 # user/auth microservice (not yet merged)
 │   ├── package.json      # own deps (includes bcrypt)
 │   ├── tsconfig.json     # same strict settings as scheduler
 │   └── src/ ...
 ├── gateway/              # API gateway (no package.json/tsconfig)
-│   └── src/app.ts        # transparent proxy, routes by version prefix
-├── frontend/             # Angular — separate toolchain
+│   └── src/app.ts        # transparent proxy, routes all /api to scheduler
+├── frontend/             # Angular 21.2 standalone — merged via `git subtree`
+│   ├── package.json      # Angular deps (separate toolchain, no shared deps)
+│   ├── angular.json      # project: depot-scheduler, default port 4200
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/services/   # auth.ts, schedules.ts, trucks.ts
+│   │   │   ├── features/        # auth/, schedules/, trucks/
+│   │   │   └── layout/          # shell/
+│   │   ├── index.html
+│   │   ├── main.ts              # bootstrapApplication (no NgModule)
+│   │   └── styles.scss
+│   └── tsconfig.json
 ├── package.json          # root — only concurrently + orchestration scripts
 └── .gitignore
 ```
 
-**Why this layout**: Each microservice keeps its own `package.json` and `tsconfig.json` so they are independently runnable and match the monorepo-by-branch origins. The gateway is thin — just a single `app.ts` with no database or business logic; its deps (`express`, `cors`, `http-proxy-middleware`) live in the root `package.json`. `tsconfig.json` is per-service (not at root) because `tsx` ignores it at runtime and each service needs type-checking on its own; Angular has its own incompatible tsconfig anyway.
+**Why this layout**: Each microservice keeps its own `package.json` and `tsconfig.json` so they are independently runnable and match the monorepo-by-branch origins. The gateway is thin — just a single `app.ts` with no database or business logic; its deps (`express`, `cors`, `http-proxy-middleware`) live in the root `package.json`. `tsconfig.json` is per-service (not at root) because `tsx` ignores it at runtime and each service needs type-checking on its own; Angular has its own incompatible tsconfig anyway. The frontend was merged from its own repository via `git subtree add --prefix=frontend frontend dev`, preserving full commit history.
 
 **Pre-gateway note**: This repo used a monorepo-by-branch approach where each service lived on a separate branch. The gateway was introduced to merge services onto one branch while keeping them as independent processes. Each service still works standalone (`cd scheduler && npm run dev`).
 
 **`AGENTS.md` is tracked in git and committed with the codebase** — keep it up to date as the project evolves.
 
-Runs entirely on localhost — no cloud or staging environment. The gateway is the public entry point at `http://localhost:3000`. Individual services run on internal ports (scheduler: 3001, user: 3002).
+Runs entirely on localhost — no cloud or staging environment. The gateway is the public entry point at `http://localhost:3000`. Individual services run on internal ports (scheduler: 3001, user: 3002). The frontend dev server defaults to port 4200.
 
 ## Commands
 
@@ -35,11 +46,12 @@ Runs entirely on localhost — no cloud or staging environment. The gateway is t
 | Scheduler only | `scheduler/` | `npm run dev` (nodemon → `tsx src/app.ts`, watches `src/`) |
 | User only | `user/` | `npm run dev` |
 | Gateway only | repo root | `npm run dev:gateway` |
+| Frontend dev server | `frontend/` | `npm start` (ng serve, port 4200) |
 | Typecheck service | service dir | `npx tsc --noEmit` |
 
-No build step — `tsx` runs TS directly. Scheduler's dev server exits with code 1 if DB connection fails. No test runner configured.
+No build step for backend — `tsx` runs TS directly. Scheduler's dev server exits with code 1 if DB connection fails. No test runner configured.
 
-> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). The `dev:user` script will fail until the user-service branch is merged in — see issues. If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script.
+> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). The `dev:user` script will fail until the user-service branch is merged in. If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script. The frontend is **not** included in the root `dev` script — start it separately from `frontend/`.
 
 ## Module system
 
@@ -79,6 +91,19 @@ Controllers return `{ statusCode, message, result }`. Non-2XX responses are forw
 3. No route registration or import needed.
 
 Validator middleware (`src/middlewares/validator.ts`) runs before the dynamic handler. It tries to `import(`./${version}/${controllerName}.js`)` and calls `validatorModule[method](req)` — silently swallows if no validator exists. **Note**: the current implementation calls the validator method twice (once inside the try, once after); per-method validators must be idempotent.
+
+## Frontend (Angular)
+
+- **Framework**: Angular 21.2 standalone (`bootstrapApplication`, no NgModule)
+- **Dev server**: port 4200 (default, no custom port in angular.json)
+- **No proxy config**: no `proxy.conf.json` — the frontend talks directly to the gateway
+- **No environment files**: API URLs are hardcoded in each service file under `core/services/`
+- **API base URL**: `http://localhost:3000` (the gateway) in all active services
+- **Routes**: `/login` (public), `/` (auth-guarded) → `/trucks`, `/schedules`
+- **Auth guard**: `core/guards/auth.guard.ts` — redirects to `/login` if not authenticated
+- **Icons**: `@tabler/icons-webfont`
+
+The frontend is a separate codebase with its own build toolchain. It is not included in the root `npm run dev` — run it separately with `cd frontend && npm start`.
 
 ## `.env`
 

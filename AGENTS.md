@@ -8,12 +8,12 @@ repo/
 │   ├── package.json      # own deps
 │   ├── tsconfig.json     # own strict settings
 │   └── src/ ...
-├── user/                 # user/auth microservice (not yet merged)
+├── user/                 # user/auth microservice
 │   ├── package.json      # own deps (includes bcrypt)
 │   ├── tsconfig.json     # same strict settings as scheduler
 │   └── src/ ...
 ├── gateway/              # API gateway (no package.json/tsconfig)
-│   └── src/app.ts        # transparent proxy, routes all /api to scheduler
+│   └── src/app.ts        # transparent proxy, routes /api/v1 to user, /api/v2 to scheduler
 ├── frontend/             # Angular 21.2 standalone — merged via `git subtree`
 │   ├── package.json      # Angular deps (separate toolchain, no shared deps)
 │   ├── angular.json      # project: depot-scheduler, default port 4200
@@ -51,7 +51,7 @@ Runs entirely on localhost — no cloud or staging environment. The gateway is t
 
 No build step for backend — `tsx` runs TS directly. Scheduler's dev server exits with code 1 if DB connection fails. No test runner configured.
 
-> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). The `dev:user` script will fail until the user-service branch is merged in. If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script. The frontend is **not** included in the root `dev` script — start it separately from `frontend/`.
+> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script. The frontend is **not** included in the root `dev` script — start it separately from `frontend/`.
 
 ## Module system
 
@@ -107,28 +107,39 @@ The frontend is a separate codebase with its own build toolchain. It is not incl
 
 ## `.env`
 
-Loaded from `scheduler/src/.env` (gitignored). Only `src/configs/postgres.ts` and `src/configs/postgres.cjs` invoke `dotenv.config()`. `app.ts` does **not** load dotenv — if you add a startup env dependency, load it yourself.
+Each service has its own gitignored `.env` at `scheduler/src/.env` and `user/src/.env`. Only each service's `src/configs/postgres.ts` and `src/configs/postgres.cjs` invoke `dotenv.config()`. `app.ts` does **not** load dotenv — if you add a startup env dependency, load it yourself.
 
-The install script should create `.env` from a checked-in `.env.example`. Single config — no env switching. Required var:
+Each service's install script should create `.env` from a checked-in `.env.example`. Single config — no env switching. Required vars:
 
+Scheduler:
 ```
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/truckloader
 ```
 
-`PORT` env var falls back to **3000** in `app.ts`. Optional pool/timeout tuning via `DB_POOL_*`, `PG_*_TIMEOUT_MS` (see `postgres.ts`).
+User:
+```
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/truckloader_users
+JWT_SECRET=<your-secret>
+```
+
+`PORT` env var falls back to **3000** in each `app.ts`. Optional pool/timeout tuning via `DB_POOL_*`, `PG_*_TIMEOUT_MS`.
 
 ## Database & Sequelize
 
 - **ORM**: Sequelize 6 + PostgreSQL. Single config via `DATABASE_URL` env var; pool and timeout tuning via `DB_POOL_*`, `PG_*_TIMEOUT_MS`.
 - **Config source of truth**: `src/configs/postgres.ts`. For sequelize-cli: `.sequelizerc` (CJS) points to `postgres.cjs` — a bridge file that mirrors `postgres.ts` in CJS so the CLI can read it. Edit `postgres.ts`; keep `postgres.cjs` in sync.
-- **Models** auto-loaded from `src/database/models/` via `index.ts`. Existing model: `Truck` — `tableName: "trucks"`, underscored, paranoid (soft-delete).
-- **Migration**: one at `src/database/migrations/20260705000000-create-trucks.cjs` (CJS for sequelize-cli compat). `seeders-path` in `.sequelizerc` points to a non-existent directory — create it before running seed commands.
+- **Models** auto-loaded from `src/database/models/` via `index.ts`. Existing models: `Truck` (scheduler) — `tableName: "trucks"`, `User` (user service) — `tableName: "users"`. Both underscored, paranoid (soft-delete).
+- **Migration**: each service has its own migrations in `src/database/migrations/`.
 - **Database per microservice**: each service owns its own database — no cross-service queries.
 
-## Existing controllers (`controllers/v2/`)
+## Existing controllers
 
+Scheduler (`controllers/v2/`):
 - **`scheduler.ts`** — `schedule` method. Accepts optional `{ trucks: [...] }` payload; if omitted, pulls non-deleted trucks from the database. Runs NEH heuristic. Stations hard-coded: Heavy → Medium → Light → Tiny. Truck types: `small`, `medium`, `large`.
 - **`trucks.ts`** — CRUD on `trucks` table. Methods: `list` (GET), `add` (POST), `update` (PUT + `:id`), `remove` (DELETE + `:id`). Controllers read `req.params.id` directly.
+
+User (`controllers/v1/`):
+- **`user.ts`** — `auth` method. Accepts `{ username, password }`, validates against `users` table with bcrypt, returns JWT signed with `JWT_SECRET`.
 
 ## Agent behaviour
 
@@ -140,7 +151,7 @@ Implements the NEH heuristic for permutation flow-shop scheduling. Stations and 
 
 ## Auth middleware
 
-`src/middlewares/authenticator.ts` exists but is **not wired into any route**. Token verification reads the `Authorization` header and calls `jwt.verify()` (requires `JWT_SECRET` env var). Do not rely on it being active.
+Both services have `src/middlewares/authenticator.ts` but **neither is wired into any route**. Token verification reads the `Authorization` header and calls `jwt.verify()` (requires `JWT_SECRET` env var). Do not rely on it being active.
 
 ## Error response format
 

@@ -13,12 +13,23 @@ app.use(cors({
     credentials: true
 }));
 
-// Proxy all /api requests to scheduler (port 3001)
-// TODO: add user route when user-services merges
-app.use(createProxyMiddleware({
+const schedulerProxy = createProxyMiddleware({
+    target: "http://localhost:3002",
+    changeOrigin: true
+})
+
+const userProxy = createProxyMiddleware({
     target: "http://localhost:3001",
     changeOrigin: true
-}));
+})
+
+app.use((req, res, next) => {
+    if (req.path.startsWith("/api/v1")) {
+        return userProxy(req, res, next);
+    }
+    // Default: v2 and everything else goes to scheduler
+    return schedulerProxy(req, res, next);
+})
 
 const port = Number(process.env.PORT) || 3000;
 

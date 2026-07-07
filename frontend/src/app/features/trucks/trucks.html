@@ -1,0 +1,80 @@
+<div class="page-hdr">
+  <div>
+    <div class="page-title">Truck data</div>
+    <div class="page-sub">Manage fleet details and active status</div>
+  </div>
+  <button class="btn btn-primary" (click)="openAdd()">
+    <i class="ti ti-plus"></i> Add truck
+  </button>
+</div>
+
+<div class="table-card">
+  <div class="table-toolbar">
+    <span class="table-toolbar-title">Trucks</span>
+    <span class="table-meta">{{ trucks().length }} trucks</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60%">Model</th>
+        <!-- <th>Registration</th> -->
+        <th>Type</th>
+        <!-- <th>Status</th> -->
+        <th style="text-align:right">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (truck of trucks(); track truck.id) {
+      <!-- <tr [class.disabled-row]="!truck.isActive"> -->
+        <tr>
+        <td class="truck-name">{{ truck.name }}</td>
+        <!-- <td>{{ truck.registration || '—' }}</td> -->
+        <td><span class="chip chip-{{ truck.type.toLowerCase() }}">{{ truck.type }}</span></td>
+        <!-- <td>
+          <span class="badge" [class.badge-green]="truck.isActive" [class.badge-gray]="!truck.isActive">
+            {{ truck.isActive ? 'Active' : 'Disabled' }}
+          </span>
+        </td> -->
+        <td style="text-align:right">
+  <button class="icon-btn" (click)="openEdit(truck)"><i class="ti ti-edit"></i></button>
+  <button class="icon-btn" (click)="remove(truck.id)"><i class="ti ti-trash"></i></button>
+</td>
+        
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showForm()) {
+<div class="modal-overlay" (click)="showForm.set(false)">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <span class="modal-title">{{ isEditing() ? 'Edit truck' : 'Add truck' }}</span>
+      <button class="icon-btn" (click)="showForm.set(false)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Model name</label>
+        <input type="text" [ngModel]="model()" (ngModelChange)="model.set($event)" name="model"
+          placeholder="e.g. Volvo FH">
+      </div>
+      <!-- <div class="field">
+        <label>Registration <span class="opt">(optional)</span></label>
+        <input type="text" [ngModel]="newReg()" (ngModelChange)="newReg.set($event)" name="reg"
+          placeholder="e.g. BA-4-3456">
+      </div> -->
+      <div class="field">
+        <label>Type</label>
+        <select [ngModel]="type()" (ngModelChange)="type.set($event)" name="type">
+          @for (t of types; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+        </select>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" (click)="showForm.set(false)">Cancel</button>
+      <button class="btn btn-primary" (click)="save()"><i class="ti ti-check"></i> Save truck</button>
+    </div>
+  </div>
+</div>
+}

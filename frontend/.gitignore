@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# Angular build cache
+.angular/
+
+# build output
+dist/
+
+# environment files
+.env
+.env.*
+
+# OS
+.DS_Store

@@ -1,0 +1,99 @@
+<div class="page-hdr">
+  <div>
+    <div class="page-title">Schedules</div>
+    <div class="page-sub">Select trucks and generate a loading schedule</div>
+  </div>
+</div>
+
+<div class="gen-panel">
+  <div class="gen-hdr">
+    <span class="gen-title">Trucks to load</span>
+    <span class="gen-meta">{{ pickedCount() }} selected</span>
+  </div>
+  <div class="truck-pick">
+    @for (t of activeTrucks(); track t.id) {
+    <label class="pick-row">
+      <input type="checkbox" [ngModel]="picked()[t.id]" (ngModelChange)="togglePick(t.id.toString(), $event)"
+        name="pick-{{ t.id }}">
+      <span class="pick-name">{{ t.name }}</span>
+      <span class="chip chip-{{ typeKey(t.type) }}">{{ t.type }}</span>
+    </label>
+    }
+    @if (!activeTrucks().length) {
+    <div class="sch-empty">No active trucks. Add trucks first.</div>
+    }
+  </div>
+  <button class="btn btn-primary gen-btn" [disabled]="!pickedCount() || loading()" (click)="generate()">
+    <i class="ti ti-sparkles"></i>
+    {{ loading() ? 'Generating…' : 'Generate schedule (' + pickedCount() + ')' }}
+  </button>
+</div>
+
+@if (error()) {
+<div class="error-banner"><i class="ti ti-alert-triangle"></i> {{ error() }}</div>
+}
+
+@if (result().length) {
+
+<div class="gantt-card">
+  <div class="gantt-header">
+    <h3>Loading Timeline</h3>
+  </div>
+
+  <div class="gantt-wrapper">
+   <div class="gantt-content">
+
+    <!-- Time Scale -->
+    <div class="gantt-scale" [style.marginLeft.px]="labelWidth">
+
+  @for (tick of timeTicks(); track tick) {
+    <div class="gantt-tick"
+         [style.left.%]="pct(tick)">
+      {{ tick }}
+    </div>
+  }
+</div>
+
+    <!-- Stations -->
+    @for (station of stationRows(); track station.name) {
+
+    <div class="gantt-row">
+
+      <div class="gantt-label">
+        {{ station.name }}
+      </div>
+
+      <div class="gantt-track"
+        [style.height.px]=" laneHeight + 4">
+
+        @for (slot of station.slots; track $index) {
+        <div
+          class="gantt-bar"
+          [class.small]="slot.truck.type === 'small'"
+          [class.medium]="slot.truck.type === 'medium'"
+          [class.large]="slot.truck.type === 'large'"
+          [style.left.%]="pct(slot.startTime)"
+          [style.width.%]="pct(slot.endTime - slot.startTime)"
+          [title]="slot.truck.name + ' · ' + slot.startTime + '–' + slot.endTime + ' min'">
+
+          <span class="gantt-bar-label">{{ slot.truck.name }}</span>
+        </div>
+        }
+
+      </div>
+
+    </div>
+
+    }
+
+   </div>
+  </div>
+</div>
+
+} @else if (!loading()) {
+<div class="no-data">
+  <i class="ti ti-calendar-off"></i>
+  <div class="no-data-title">No schedule generated yet</div>
+  <div class="no-data-sub">Pick trucks above and click Generate.</div>
+</div>
+}

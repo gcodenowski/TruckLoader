@@ -1,0 +1,29 @@
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="ti ti-truck"></i></div>
+      <div>
+        <div class="logo-name">DepotScheduler</div>
+        <div class="logo-sub">Truck Loading Program</div>
+      </div>
+    </div>
+    <h1 class="login-title">Welcome back</h1>
+    <p class="login-sub">Sign in to your admin account to continue</p>
+    <form (ngSubmit)="submit()">
+      @if (error()) {
+      <div class="login-error"><i class="ti ti-alert-circle"></i> {{ error() }}</div>
+      }
+      <div class="field-group">
+        <label>Username</label>
+        <input type="userName" [ngModel]="userName()" (ngModelChange)="userName.set($event)" name="userName">
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password">
+      </div>
+      <button type="submit" class="login-btn" [disabled]="loading()">
+        @if (loading()) { Signing in... } @else { Sign in <i class="ti ti-arrow-right"></i> }
+      </button>
+    </form>
+  </div>
+</div>

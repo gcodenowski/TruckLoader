@@ -4,75 +4,119 @@
 
 ```
 repo/
-├── scheduler/            # scheduling microservice
-│   ├── package.json      # own deps
-│   ├── tsconfig.json     # own strict settings
-│   └── src/ ...
-├── user/                 # user/auth microservice
-│   ├── package.json      # own deps (includes bcrypt)
-│   ├── tsconfig.json     # same strict settings as scheduler
-│   └── src/ ...
-├── gateway/              # API gateway (no package.json/tsconfig)
-│   └── src/app.ts        # transparent proxy, routes /api/v1 to user, /api/v2 to scheduler
-├── frontend/             # Angular 21.2 standalone — merged via `git subtree`
-│   ├── package.json      # Angular deps (separate toolchain, no shared deps)
-│   ├── angular.json      # project: depot-scheduler, default port 4200
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── core/services/   # auth.ts, schedules.ts, trucks.ts
-│   │   │   ├── features/        # auth/, schedules/, trucks/
-│   │   │   └── layout/          # shell/
-│   │   ├── index.html
-│   │   ├── main.ts              # bootstrapApplication (no NgModule)
-│   │   └── styles.scss
-│   └── tsconfig.json
-├── package.json          # root — only concurrently + orchestration scripts
+├── scheduler/            # scheduling microservice (port 3002)
+│   ├── .sequelizerc
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/
+├── user/                 # user/auth microservice (port 3001)
+│   ├── .sequelizerc
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/
+├── gateway/              # no own package.json/tsconfig; deps in root package.json
+│   └── src/app.ts        # transparent proxy
+├── frontend/             # Angular 21.2 standalone, merged via git subtree
+│   └── ...
+├── package.json          # root — only concurrently + orchestration + gateway deps
+├── AGENTS.md             # tracked in git (also in .gitignore as a safeguard)
 └── .gitignore
 ```
 
-**Why this layout**: Each microservice keeps its own `package.json` and `tsconfig.json` so they are independently runnable and match the monorepo-by-branch origins. The gateway is thin — just a single `app.ts` with no database or business logic; its deps (`express`, `cors`, `http-proxy-middleware`) live in the root `package.json`. `tsconfig.json` is per-service (not at root) because `tsx` ignores it at runtime and each service needs type-checking on its own; Angular has its own incompatible tsconfig anyway. The frontend was merged from its own repository via `git subtree add --prefix=frontend frontend dev`, preserving full commit history.
+## Ports & entrypoints
 
-**Pre-gateway note**: This repo used a monorepo-by-branch approach where each service lived on a separate branch. The gateway was introduced to merge services onto one branch while keeping them as independent processes. Each service still works standalone (`cd scheduler && npm run dev`).
+| Service | Port | URL | Notes |
+|---------|------|-----|-------|
+| Gateway | 3000 | `http://localhost:3000` | Public entrypoint |
+| User | 3001 | `http://localhost:3001` | Internal, not exposed |
+| Scheduler | 3002 | `http://localhost:3002` | Internal, not exposed |
+| Frontend | 4200 | `http://localhost:4200` | Angular dev server |
 
-**`AGENTS.md` is tracked in git and committed with the codebase** — keep it up to date as the project evolves.
+## Gateway routing
 
-Runs entirely on localhost — no cloud or staging environment. The gateway is the public entry point at `http://localhost:3000`. Individual services run on internal ports (scheduler: 3001, user: 3002). The frontend dev server defaults to port 4200.
+- `/api/v1/*` → user service (port 3001)
+- `/api/v2/*` and everything else → scheduler service (port 3002)
+
+CORS restricted to `http://localhost:4200`.
 
 ## Commands
 
 | Action | From | Command |
 |--------|------|---------|
-| Start everything | repo root | `npm run dev` (concurrently → gateway + all services) |
-| Scheduler only | `scheduler/` | `npm run dev` (nodemon → `tsx src/app.ts`, watches `src/`) |
+| Start everything | root | `npm run dev` |
+| Scheduler only | `scheduler/` | `npm run dev` |
 | User only | `user/` | `npm run dev` |
-| Gateway only | repo root | `npm run dev:gateway` |
-| Frontend dev server | `frontend/` | `npm start` (ng serve, port 4200) |
+| Gateway only | root | `npm run dev:gateway` |
+| Frontend | `frontend/` | `npm start` |
 | Typecheck service | service dir | `npx tsc --noEmit` |
+| Run migrations | service dir | `npm run db:migrate` |
 
-No build step for backend — `tsx` runs TS directly. Scheduler's dev server exits with code 1 if DB connection fails. No test runner configured.
-
-> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script. The frontend is **not** included in the root `dev` script — start it separately from `frontend/`.
+No build step for backend — `tsx` runs TS directly. No test runner configured. Frontend is not included in root `npm run dev`.
 
 ## Module system
 
-ESM (`"type": "module"`). All relative imports **must include `.js` extension** (resolves to `.ts` source):
+ESM (`"type": "module"`). All relative imports **must include `.js` extension** (resolves to `.ts` source at runtime):
 
 ```ts
 import routes from "./routes/index.js";
 ```
 
-## TypeScript strict-mode traps
+## TypeScript strict-mode traps (`tsconfig.json` in each service)
 
 - **`verbatimModuleSyntax`** — use `import type` for type-only imports; plain `import` of a type is a compiler error.
 - **`exactOptionalPropertyTypes`** — assigning `undefined` to an optional property requires `| undefined` in the type.
-- **`noUncheckedIndexedAccess`** — array/record access returns `T | undefined`; assert or guard.
-- **`jsx: "react-jsx"`** set (backend-only — harmless but unexpected).
+- **`noUncheckedIndexedAccess`** — array/record access returns `T \| undefined`; assert or guard.
+- **`jsx: "react-jsx"`** (backend-only — harmless but unexpected).
+
+## `.env`
+
+Each service has its own gitignored `.env` at `scheduler/src/.env` and `user/src/.env`. **No `.env.example` files exist.** Dotenv is loaded only in `src/configs/postgres.ts` (and `postgres.cjs`), not in `app.ts`.
+
+Required vars:
+
+Scheduler:
+```
+PORT=3002
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/scheduler
+```
+
+User:
+```
+PORT=3001
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/user
+JWT_SECRET=<your-secret>
+```
+
+`PORT` falls back to 3000 if not set. Optional pool/timeout vars: `DB_POOL_*`, `PG_*_TIMEOUT_MS`.
+
+## Database & Sequelize
+
+- **ORM**: Sequelize 6 + PostgreSQL. Config via `DATABASE_URL`.
+- **Config source of truth**: `src/configs/postgres.ts`. For sequelize-cli: `.sequelizerc` (at service root, not `src/`) points to `postgres.cjs` — a CJS bridge that wraps the config in `{ development: config }`. Edit `postgres.ts`; keep `postgres.cjs` in sync.
+- **Models** auto-loaded from `src/database/models/` via `index.ts`. Both models use `sequelize.define()` (Sequelize v6 pattern), not class-based `Model.init()` — the latter uses v7 types (`CreationOptional`, `InferAttributes`) that don't exist in v6.
+- **Migrations**: each service has its own `src/database/migrations/`.
+- **Database per microservice**: no cross-service queries.
+
+## Sequalize v6 model pattern (must match)
+
+```ts
+import { DataTypes, type Model, type ModelStatic, type Sequelize } from "sequelize";
+
+type MyAttributes = { id: number; name: string; };
+type MyCreationAttributes = Omit<MyAttributes, "id">;
+
+export default function (sequelize: Sequelize, _dataTypes: typeof DataTypes): ModelStatic<Model<MyAttributes, MyCreationAttributes>> {
+    return sequelize.define<Model<MyAttributes, MyCreationAttributes>>("MyModel", { ... }, { tableName: "my_table", underscored: true, timestamps: true });
+}
+```
+
+Models are exported as default functions, not classes — the auto-loader in `models/index.ts` calls `modelModule.default(sequelize, DataTypes)`.
 
 ## API endpoint structure
 
-All routes under `/api`. No route registration needed — `src/routes/index.ts` scans `src/controllers/` at runtime and resolves controllers by convention. Any HTTP method accepted (`router.all`). Express 5.
+All routes under `/api`. No route registration — `src/routes/index.ts` scans `src/controllers/` at runtime and resolves controllers by convention. Any HTTP method accepted (`router.all`). Express 5.
 
-URL patterns (params regex-sanitized before use):
+URL patterns:
 ```
 /api/:version/:controller/:method
 /api/:version/:controller/:file/:method
@@ -80,83 +124,35 @@ URL patterns (params regex-sanitized before use):
 /api/:version/:controller/:file/:method/:id
 ```
 
-Example: `POST /api/v2/scheduler/schedule` → class `Scheduler` in `controllers/v2/scheduler.ts`, method `schedule`.
-
-Controllers return `{ statusCode, message, result }`. Non-2XX responses are forwarded to the error handler. CORS restricted to `http://localhost:4200`.
-
-## Adding a new endpoint
-
-1. Create controller at `src/controllers/<version>/<name>.ts` — default-exported class with method(s) matching URL patterns.
-2. Optionally add per-method validator at `src/middlewares/<version>/<name>.ts` (exported functions matching method names).
-3. No route registration or import needed.
-
-Validator middleware (`src/middlewares/validator.ts`) runs before the dynamic handler. It tries to `import(`./${version}/${controllerName}.js`)` and calls `validatorModule[method](req)` — silently swallows if no validator exists. **Note**: the current implementation calls the validator method twice (once inside the try, once after); per-method validators must be idempotent.
-
-## Frontend (Angular)
-
-- **Framework**: Angular 21.2 standalone (`bootstrapApplication`, no NgModule)
-- **Dev server**: port 4200 (default, no custom port in angular.json)
-- **No proxy config**: no `proxy.conf.json` — the frontend talks directly to the gateway
-- **No environment files**: API URLs are hardcoded in each service file under `core/services/`
-- **API base URL**: `http://localhost:3000` (the gateway) in all active services
-- **Routes**: `/login` (public), `/` (auth-guarded) → `/trucks`, `/schedules`
-- **Auth guard**: `core/guards/auth.guard.ts` — redirects to `/login` if not authenticated
-- **Icons**: `@tabler/icons-webfont`
-
-The frontend is a separate codebase with its own build toolchain. It is not included in the root `npm run dev` — run it separately with `cd frontend && npm start`.
-
-## `.env`
-
-Each service has its own gitignored `.env` at `scheduler/src/.env` and `user/src/.env`. Only each service's `src/configs/postgres.ts` and `src/configs/postgres.cjs` invoke `dotenv.config()`. `app.ts` does **not** load dotenv — if you add a startup env dependency, load it yourself.
-
-Each service's install script should create `.env` from a checked-in `.env.example`. Single config — no env switching. Required vars:
-
-Scheduler:
-```
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/truckloader
-```
-
-User:
-```
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/truckloader_users
-JWT_SECRET=<your-secret>
-```
-
-`PORT` env var falls back to **3000** in each `app.ts`. Optional pool/timeout tuning via `DB_POOL_*`, `PG_*_TIMEOUT_MS`.
-
-## Database & Sequelize
-
-- **ORM**: Sequelize 6 + PostgreSQL. Single config via `DATABASE_URL` env var; pool and timeout tuning via `DB_POOL_*`, `PG_*_TIMEOUT_MS`.
-- **Config source of truth**: `src/configs/postgres.ts`. For sequelize-cli: `.sequelizerc` (CJS) points to `postgres.cjs` — a bridge file that mirrors `postgres.ts` in CJS so the CLI can read it. Edit `postgres.ts`; keep `postgres.cjs` in sync.
-- **Models** auto-loaded from `src/database/models/` via `index.ts`. Existing models: `Truck` (scheduler) — `tableName: "trucks"`, `User` (user service) — `tableName: "users"`. Both underscored, paranoid (soft-delete).
-- **Migration**: each service has its own migrations in `src/database/migrations/`.
-- **Database per microservice**: each service owns its own database — no cross-service queries.
+Controllers return `{ statusCode, message, result }`. Non-2XX responses forwarded to error handler.
 
 ## Existing controllers
 
 Scheduler (`controllers/v2/`):
-- **`scheduler.ts`** — `schedule` method. Accepts optional `{ trucks: [...] }` payload; if omitted, pulls non-deleted trucks from the database. Runs NEH heuristic. Stations hard-coded: Heavy → Medium → Light → Tiny. Truck types: `small`, `medium`, `large`.
-- **`trucks.ts`** — CRUD on `trucks` table. Methods: `list` (GET), `add` (POST), `update` (PUT + `:id`), `remove` (DELETE + `:id`). Controllers read `req.params.id` directly.
+- **`scheduler.ts`** — `schedule` method. NEH heuristic. Stations: Heavy → Medium → Light → Tiny. Truck types: `small`, `medium`, `large`. Core algorithm in `src/core/flowshop.ts`.
+- **`trucks.ts`** — CRUD on `trucks` table: `list`, `add`, `update`, `remove`.
 
 User (`controllers/v1/`):
-- **`user.ts`** — `auth` method. Accepts `{ username, password }`, validates against `users` table with bcrypt, returns JWT signed with `JWT_SECRET`.
-
-## Agent behaviour
-
-- **Do not edit files directly** unless explicitly asked. Only read, search, and suggest code changes. Let the user apply edits themselves.
-
-## NEH scheduling core (`src/core/flowshop.ts`)
-
-Implements the NEH heuristic for permutation flow-shop scheduling. Stations and loading times are defined in the controller, not in core. Returns `ScheduleEntry[]` (per-truck, per-station start/end times).
+- **`user.ts`** — `auth` method. Accepts `{ username, password }`, bcrypt validate, returns JWT.
 
 ## Auth middleware
 
-Both services have `src/middlewares/authenticator.ts` but **neither is wired into any route**. Token verification reads the `Authorization` header and calls `jwt.verify()` (requires `JWT_SECRET` env var). Do not rely on it being active.
+Both services have `src/middlewares/authenticator.ts` but **neither is wired into any route**. Do not rely on it being active.
 
 ## Error response format
 
 | Scenario | Shape |
 |----------|-------|
-| Validation / 400 (from validator middleware) | `{ message, status: "error" }` |
-| Controller / global errors (400/500) | `{ message, result }` |
+| Validation / 400 | `{ message, status: "error" }` |
+| Controller / global errors | `{ message, result }` |
 | 404 catch-all | `{ responseCode: "RESOURCE_ERROR", message: "Requested resource not found!" }` |
+
+## Frontend
+
+- Angular 21.2 standalone, no proxy config, no environment files.
+- API base URL hardcoded as `http://localhost:3000` (gateway) in each `core/services/*.ts`.
+- Routes: `/login` (public), `/` (auth-guarded) → `/trucks`, `/schedules`.
+
+## Agent behaviour
+
+- **Do not edit files directly** unless explicitly asked. Only read, search, and suggest.

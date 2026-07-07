@@ -9,12 +9,6 @@
 
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-import { config } from "dotenv";
-
-dotenv.config();
-
-const TEST_JWT_SECRET = process.env.TEST_JWT_SECRET;
 
 export const authenticateAdmin = (
   req: Request,
@@ -33,15 +27,20 @@ export const authenticateAdmin = (
     return
   }
 
-  try {
-    const payload = jwt.verify(token, process.env.ADMIN_JWT_SECRET) as {
-      id: string;
-    };
-    req.user = payload;
-    next();
-  } catch (err) {
-    res.status(401).json({ error: "Invalid or expired token" });
-    return
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    res.status(500).json({ error: "Server configuration error" });
+    return;
   }
 
+  try {
+    // Has to be casted through unknown as TS doesn't allow jwt and jwtpayload to string
+    const payload = jwt.verify(token, secret) as unknown as {
+      id: string
+    };
+    (req as any).user = payload;
+    next();
+  } catch {
+    res.status(401).json({ error: "Invalid or expired token" });
+  }
 };

@@ -1,7 +1,11 @@
 import type { Request } from "express";
+import { type ModelStatic, type Model } from "sequelize";
 import { scheduleJobs } from "../../core/flowshop.js";
 import type { Truck } from "../../types/truck.js";
 import type { Station } from "../../types/station.js";
+import db from "../../database/models/index.js";
+
+const TruckModel = db.Truck as ModelStatic<Model<any, any>>;
 
 // station list, one bay per loading type, in order: Heavy, Medium, Light, Tiny
 const stations: Station[] = [
@@ -64,16 +68,29 @@ function validatePayload(req: Request): { trucks: Truck[] } | null {
 export default class Scheduler {
   async schedule(req: Request): Promise<ControllerResponse> {
     const payload = validatePayload(req);
-    if (!payload) {
-      return {
-        statusCode: 400,
-        message: "Malformed request: 'trucks' array required",
-        result: null,
-      };
+    let trucks: Truck[];
+    
+    if(payload) {
+      trucks = payload.trucks;
+    } else {
+      // Pull existing (non-deleted) trucks from the db
+      const rows = await TruckModel.findAll();
+      trucks = rows.map((row: any) => ({
+        id: row.get("id") as number,
+        name: row.get("name") as string,
+        type: row.get("type") as "small" | "medium" | "large"
+      }));
+      if (trucks.length === 0) {
+        return {
+          statusCode: 400,
+          message: "No trucks in database to schedule",
+          result: null
+        };
+      }
     }
-
+    
     try {
-      const schedule = scheduleJobs(stations, payload.trucks);
+      const schedule = scheduleJobs(stations, trucks);
       return {
         statusCode: 200,
         message: "Schedule generated successfully",

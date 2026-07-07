@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import bcrypt from "bcrypt";
-import * as userQ from '../../database/queries/users.ts';
+import * as userQ from '../../database/queries/users.js';
 
 
 import jwt from 'jsonwebtoken';
@@ -9,7 +9,6 @@ import jwt from 'jsonwebtoken';
 export default class UserController {
   async auth(req: Request) {
     try {
-      console.log("aaaaaaaaaaaa.aaaaaaaa" )
       const { username, password } = req.body; // request body username and password
       const user = await login(username,password); // call login function
       const token = user?.token || "" // fetch token
@@ -22,8 +21,12 @@ export default class UserController {
         },
       };
 
-    } catch (error) {
-      throw error
+    } catch (error: any) {
+      return {
+        statusCode: 401,
+        message: error.message || "Authentication failed",
+        result: null
+      };
     }
   }
 }
@@ -58,7 +61,7 @@ async function login(username: string, password: string): Promise<{ token: strin
 
     // generate and return token
     const token = jwt.sign(tokenData, secretKey, {
-      expiresIn: process.env.JWT_TOKEN_EXPIRY,
+      expiresIn: "24h",
     });
 
     return {

@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { Sequelize, DataTypes, Model, type ModelStatic } from 'sequelize';
-import process from 'process';
 import dbConfig from '../../configs/postgres.js';
 import { fileURLToPath } from "url";
 

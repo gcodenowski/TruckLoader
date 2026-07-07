@@ -27,7 +27,7 @@
     "dev": "nodemon --watch src --ext ts --exec tsx src/app.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "db:migrate": "sequelize-cli db:migrate"
+    "db:migrate": "sequelize-cli db:migrate && sequelize-cli db:seed:all"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

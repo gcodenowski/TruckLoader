@@ -1,64 +1,68 @@
+import { Injectable, signal } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { computed, inject, Injectable, signal } from "@angular/core";
-import {
-  GenerateScheduleResponse,
-  ScheduleSlot,
-  ScheduleTruckDto,
-  Truck,
-} from "../models";
+import { GenerateScheduleResponse, ScheduleSlot, Truck } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class ScheduleService {
-  private http = inject(HttpClient);
-  // base url for the API
-  private readonly API = "http://localhost:3000";
+  // signals to hold the schedule state
+  result = signal<ScheduleSlot[]>([]);
+  loading = signal(false);
+  error = signal("");
+  makespanInMins = signal(0);
 
-  private _result = signal<ScheduleSlot[]>([]);
-  private _loading = signal(false);
-  private _error = signal("");
+  API = "http://localhost:3000";
 
-  readonly result = this._result.asReadonly();
-  readonly loading = this._loading.asReadonly();
-  readonly error = this._error.asReadonly();
+  constructor(private http: HttpClient) {}
 
-  // total loading time = latest finish across all slots
-  readonly makespanInMins = computed(() =>
-    this._result().reduce((max, s) => Math.max(max, s.endTime), 0),
-  );
+  // generate the schedule for the selected trucks
+  generate(trucks: Truck[]) {
+    if (trucks.length == 0) {
+      return;
+    }
 
-  // generate a schedule for the selected trucks
-  generate(trucks: Truck[]): void {
-    if (!trucks.length) return;
-    this._loading.set(true);
-    this._error.set("");
+    this.loading.set(true);
+    this.error.set("");
 
-    // map the app's trucks to the shape the endpoint expects
-    const payload: ScheduleTruckDto[] = trucks.map((t) => ({
-      id: t.id|| 0,
-      name: t.modelName,
-      type: t.type.name.toLowerCase(),
-    }));
-    console.log("Generating schedule for trucks:", payload);
+    // build the trucks list for the api
+    let payload = [];
+    for (let i = 0; i < trucks.length; i++) {
+      payload.push({
+        id: trucks[i].id,
+        name: trucks[i].name,
+        type: trucks[i].type,
+      });
+    }
+//api to generate schedule for the selected trucks and update the signals accordingly
     this.http
-      .post<GenerateScheduleResponse>(
-        `${this.API}/api/v2/scheduler/schedule`,
-        { trucks: payload },
-      )
+      .post<GenerateScheduleResponse>(this.API + "/api/v2/scheduler/schedule", {
+        trucks: payload,
+      })
       .subscribe({
         next: (res) => {
-          this._result.set(res.result ?? []);
-          this._loading.set(false);
+          this.result.set(res.result);
+
+          // find the total loading time (biggest end time)
+          let max = 0;
+          for (let i = 0; i < res.result.length; i++) {
+            if (res.result[i].endTime > max) {
+              max = res.result[i].endTime;
+            }
+          }
+          this.makespanInMins.set(max);
+
+          this.loading.set(false);
         },
         error: (err) => {
-          console.error("Generate schedule error:", err);
-          this._error.set("Could not generate the schedule. Please try again.");
-          this._loading.set(false);
+          console.log("error", err);
+          this.error.set("Could not generate the schedule. Please try again.");
+          this.loading.set(false);
         },
       });
   }
 
-  clear(): void {
-    this._result.set([]);
-    this._error.set("");
+  clear() {
+    this.result.set([]);
+    this.error.set("");
+    this.makespanInMins.set(0);
   }
 }

@@ -89,77 +89,6 @@
   }
 }
 
-.summary-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  padding: 0 2px;
-}
-
-.total-time {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-
-  .total-label {
-    font-size: 12px;
-    color: var(--text-s);
-  }
-
-  .total-val {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--green-d);
-  }
-}
-.order-num {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--blue);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.sch-table {
-  .col-order {
-    width: 44px;
-    text-align: center;
-  }
-
-  .col-done {
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .th-code {
-    font-weight: 400;
-    color: var(--text-t);
-  }
-
-  .truck-name {
-    font-weight: 600;
-    color: var(--text);
-    margin-right: 8px;
-  }
-
-  .cell-time {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--text);
-  }
-
-  .cell-dur {
-    color: var(--text-t);
-    font-size: 12px;
-  }
-}
-
 // ── truck picker ──────────────────────────────
 .truck-pick {
   display: flex;
@@ -227,14 +156,17 @@
   min-height: 42px;
   border-radius: 6px;
   background: #f5f7fa;
+  overflow: hidden;
 }
 
 .gantt-bar {
   position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   height: 30px;
-  min-width: 22px;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, .7);
   color: white;

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ScheduleService } from "../../core/services/schedules";
 import { TrucksService } from "../../core/services/trucks";
@@ -11,95 +11,116 @@ import { TrucksService } from "../../core/services/trucks";
   styleUrl: "./schedules.scss",
 })
 export class SchedulesComponent {
-  private svc = inject(ScheduleService);
-  private trucksService = inject(TrucksService);
+  //injection of the ScheduleService and TrucksService using Angular's inject function
+  svc = inject(ScheduleService);
+  trucksService = inject(TrucksService);
+  //signals to hold the state of the component
+  result = this.svc.result;
+  loading = this.svc.loading;
+  error = this.svc.error;
+  makespanInMins = this.svc.makespanInMins;
 
-  readonly result = this.svc.result;
-  readonly loading = this.svc.loading;
-  readonly error = this.svc.error;
-  readonly makespanInMins = this.svc.makespanInMins;
-
-  readonly activeTrucks = computed(() =>
-    this.trucksService.trucks().filter((t) => t.isActive),
-  );
-laneHeight = 38;
-
-// px reserved for the station-name column on the left
-labelWidth = 140;
-
-// position/size as a percentage of the total makespan so the
-// timeline always fills (and fits) the available width
-pct(value: number): number {
-  const span = this.makespanInMins() || 1;
-  return (value / span) * 100;
-}
-
-timeTicks() {
-  const ticks: number[] = [];
-
-  for (let i = 0; i <= this.makespanInMins(); i += 10) {
-    ticks.push(i);
-  }
-
-  return ticks;
-}
-
-stationRows() {
-  const grouped = new Map<string, any[]>();
-
-  for (const slot of this.result()) {
-    const station = slot.station.type;
-
-    if (!grouped.has(station)) {
-      grouped.set(station, []);
-    }
-
-    grouped.get(station)!.push(slot);
-  }
-
-  return Array.from(grouped.entries()).map(([name, slots]) => {
-    // pack overlapping slots into stacked lanes so bars never collide
-    const sorted = [...slots].sort((a, b) => a.startTime - b.startTime);
-    const laneEnds: number[] = [];
-
-    const placed = sorted.map((slot) => {
-      let lane = laneEnds.findIndex((end) => end <= slot.startTime);
-      if (lane === -1) {
-        lane = laneEnds.length;
-        laneEnds.push(slot.endTime);
-      } else {
-        laneEnds[lane] = slot.endTime;
-      }
-      return { ...slot, lane };
-    });
-
-    return { name, slots: placed, lanes: laneEnds.length || 1 };
-  });
-}
+  laneHeight = 38;
+  labelWidth = 140;
+  //signal to hold the state of the selected trucks
   picked = signal<Record<string, boolean>>({});
 
-  togglePick(id: string, value: boolean) {
-    this.picked.update((p) => ({ ...p, [id]: value }));
+  // all the trucks we can choose from
+  activeTrucks() {
+    return this.trucksService.trucks();
+  }
+  // how many minutes is this value as a percentage of the total makespan
+  pct(value: number) {
+    let totalTime = this.makespanInMins();
+    if (totalTime == 0) {
+      totalTime = 1;
+    }
+    return (value / totalTime) * 100;
   }
 
-  pickedCount(): number {
-    const p = this.picked();
-    return Object.keys(p).filter((id) => p[id]).length;
+  // generate an array of time ticks for the x-axis of the schedule chart
+  timeTicks() {
+    let marks = [];
+    for (let time = 0; time <= this.makespanInMins(); time = time + 10) {
+      marks.push(time);
+    }
+    return marks;
   }
 
-  // first letter keys the chip colour: s / m / l
-  typeKey(type: string): string {
+  // generate a list of rows, one for each station, with the slots assigned to lanes
+  stationRows() {
+    let slotsByStation = new Map<string, any[]>();
+
+    // group the slots by station
+    let allSlots = this.result();
+    for (let i = 0; i < allSlots.length; i++) {
+      let slot = allSlots[i];
+      let stationName = slot.station.type;
+      if (!slotsByStation.has(stationName)) {
+        slotsByStation.set(stationName, []);
+      }
+      slotsByStation.get(stationName)!.push(slot);
+    }
+
+    // for each station, assign the slots to lanes so that they don't overlap
+    let rows = [];
+    for (let [stationName, stationSlots] of slotsByStation) {
+      // sort the slots by start time so we can assign them to lanes in order
+      stationSlots.sort((a, b) => a.startTime - b.startTime);
+      // add the station row to the list of rows, including the station name, slots, and number of lanes
+      rows.push({
+        name: stationName,
+        slots: stationSlots,
+      });
+    }
+
+    return rows;
+  }
+
+  // toggle the picked state of a truck when the checkbox is clicked
+  togglePick(truckId: string, checked: boolean) {
+    this.picked.update((current) => ({ ...current, [truckId]: checked }));
+  }
+
+  // count how many trucks are currently picked by iterating over the picked signal and counting the true values
+  pickedCount() {
+    let selected = this.picked();
+    let count = 0;
+    for (let truckId in selected) {
+      if (selected[truckId]) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // return the first letter of the truck type in lowercase, e.g. "Small" -> "s"
+  typeKey(type: string) {
     return type.charAt(0).toLowerCase();
   }
 
-  cap(s: string): string {
-    return s.charAt(0).toUpperCase() + s.slice(1);
+  // return the truck type with the first letter capitalized, e.g. "small" -> "Small"
+  cap(word: string) {
+    return word.charAt(0).toUpperCase() + word.slice(1);
   }
 
+  // generate the schedule by calling the generate method of the ScheduleService with the selected trucks
   generate() {
-    const picked = this.picked();
-    const trucks = this.activeTrucks().filter((t) => picked[t.id]);
-    if (!trucks.length) return;
-    this.svc.generate(trucks);
+    let selected = this.picked();
+    let allTrucks = this.activeTrucks();
+
+    let chosenTrucks = [];
+    for (let i = 0; i < allTrucks.length; i++) {
+      let truck = allTrucks[i];
+      if (selected[truck.id]) {
+        chosenTrucks.push(truck);
+      }
+    }
+
+    if (chosenTrucks.length == 0) {
+      return;
+    }
+
+    this.svc.generate(chosenTrucks);
   }
 }

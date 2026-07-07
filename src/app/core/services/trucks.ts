@@ -1,69 +1,90 @@
-import { Injectable, signal } from "@angular/core";
-import { Truck, TruckType } from "../models";
+import { inject, Injectable, signal } from "@angular/core";
+import {
+  Truck,
+  TruckType,
+  TruckTypeKey,
+  TruckResponse,
+  TrucksListResponse,
+} from "../models";
+import { HttpClient } from "@angular/common/http";
 
 const TYPES: TruckType[] = [
-  { id: "t1", name: "Small" },
-  { id: "t2", name: "Medium" },
-  { id: "t3", name: "Large" },
-];
-
-const INITIAL: Truck[] = [
-  {
-    id: 1,
-    modelName: "Suzuki Supercarry",
-    registration: "BA-1-1234",
-    type: TYPES[0],
-    isActive: true,
-  },
-  {
-    id: 2,
-    modelName: "Ford Transit",
-    registration: "BA-2-5678",
-    type: TYPES[1],
-    isActive: true,
-  },
-  {
-    id: 3,
-    modelName: "MAN TGX",
-    registration: "BA-3-9012",
-    type: TYPES[2],
-    isActive: true,
-  },
-  { id: 4, modelName: "Iveco Daily", type: TYPES[0], isActive: false },
+  { id: "small", name: "Small" },
+  { id: "medium", name: "Medium" },
+  { id: "large", name: "Large" },
 ];
 
 @Injectable({ providedIn: "root" })
 export class TrucksService {
-  private _trucks = signal<Truck[]>(INITIAL);
+  //injecting HttpClient to make API calls
+  private http = inject(HttpClient);
+  private readonly API = "http://localhost:3000";
+  //signal to hold the state of the trucks list
+  private _trucks = signal<Truck[]>([]);
+
   readonly trucks = this._trucks.asReadonly();
   readonly types = TYPES;
-
-  get activeTrucks() {
-    return this._trucks().filter((t) => t.isActive);
+  //constructor to initialize the service and fetch the trucks list
+  constructor() {
+    this.getTrucks();
   }
-
-  toggleStatus(id: number) {
-    this._trucks.update((list) =>
-      list.map((t) => (t.id === id ? { ...t, isActive: !t.isActive } : t)),
-    );
+  //method to fetch the list of trucks from the API and update the signal
+  getTrucks() {
+    this.http
+      .get<TrucksListResponse>(`${this.API}/api/v2/trucks/list`)
+      .subscribe({
+        next: (res) => {
+          this._trucks.set(res.result.trucks);
+        },
+        error: (err) => {
+          console.error("Get trucks error:", err);
+        },
+      });
   }
-  update(id: number, modelName: string) {
-    this._trucks.update((list) =>
-      list.map((t) => (t.id === id ? { ...t, modelName } : t)),
-    );
+  //method to delete a truck by id and refresh the trucks list
+  delete(id: number) {
+    this.http
+      .delete<TruckResponse>(`${this.API}/api/v2/trucks/remove/${id}`)
+      .subscribe({
+        next: (res) => {
+          this.getTrucks();
+        },
+        error: (err) => {
+          console.error("Delete truck error:", err);
+        },
+      });
   }
-  add(modelName: string, typeId: string, registration?: string) {
+  //method to update a truck's name and type by id and refresh the trucks list
+  update(id: number, modelName: String, typeId?: TruckTypeKey) {
+    this.http
+      .put<TruckResponse>(`${this.API}/api/v2/trucks/update/${id}`, {
+        name: modelName,
+        type: typeId,
+      })
+      .subscribe({
+        next: (res) => {
+          this.getTrucks();
+        },
+        error: (err) => {
+          console.error("Update truck error:", err);
+        },
+      });
+  }
+  //method to add a new truck with a name and type and refresh the trucks list
+  add(modelName: string, typeId: TruckTypeKey) {
     const type = TYPES.find((t) => t.id === typeId)!;
-    const reg = registration?.trim() || undefined;
-    this._trucks.update((list) => [
-      ...list,
-      {
-        id: Date.now(),
-        modelName,
-        registration: reg,
-        type,
-        isActive: true,
-      },
-    ]);
+    this.http
+      .post<TruckResponse>(`${this.API}/api/v2/trucks/add`, {
+        name: modelName,
+        type: typeId,
+      })
+      .subscribe({
+        next: (res) => {
+          this.getTrucks();
+        },
+        error: (err) => {
+          console.error("Add truck error:", err);
+        },
+      });
   }
 }

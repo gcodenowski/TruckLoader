@@ -3,10 +3,6 @@
   color: var(--text);
 }
 
-.disabled-row {
-  opacity: .55;
-}
-
 // ── add-truck modal ───────────────────────────
 .modal-overlay {
   position: fixed;
@@ -59,13 +55,6 @@
       color: var(--text-t);
       text-transform: uppercase;
       letter-spacing: .04em;
-
-      .opt {
-        font-weight: 500;
-        text-transform: none;
-        letter-spacing: 0;
-        opacity: .8;
-      }
     }
 
     input,

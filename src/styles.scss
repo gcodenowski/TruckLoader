@@ -1,5 +1,5 @@
 @use '@tabler/icons-webfont/dist/tabler-icons.scss';
-
+// global styles
 :root {
   --navy: #0C447C;
   --blue: #185FA5;
@@ -33,7 +33,7 @@
   --sidebar-w: 220px;
   --topbar-h: 54px;
 }
-
+// reset
 *,
 *::before,
 *::after {
@@ -41,7 +41,7 @@
   margin: 0;
   padding: 0;
 }
-
+// base styles
 html,
 body {
   height: 100%;
@@ -51,13 +51,13 @@ body {
   color: var(--text);
   background: var(--bg);
 }
-
+// links
 a {
   text-decoration: none;
   color: inherit;
   cursor: pointer;
 }
-
+// form elements
 button {
   font-family: inherit;
   cursor: pointer;
@@ -101,13 +101,8 @@ select {
       border-color: var(--navy);
     }
   }
-
-  &.btn-sm {
-    padding: 5px 10px;
-    font-size: 12px;
-  }
 }
-
+// icon buttons
 .icon-btn {
   width: 30px;
   height: 30px;
@@ -152,7 +147,7 @@ select {
     color: var(--amber-d);
   }
 }
-
+// badges
 .badge {
   font-size: 11px;
   padding: 3px 9px;
@@ -167,16 +162,6 @@ select {
   &.badge-gray {
     background: var(--gray-l);
     color: var(--gray-d);
-  }
-
-  &.badge-blue {
-    background: var(--blue-l);
-    color: var(--navy);
-  }
-
-  &.badge-amber {
-    background: var(--amber-l);
-    color: var(--amber-d);
   }
 }
 

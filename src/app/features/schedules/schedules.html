@@ -15,8 +15,8 @@
     <label class="pick-row">
       <input type="checkbox" [ngModel]="picked()[t.id]" (ngModelChange)="togglePick(t.id.toString(), $event)"
         name="pick-{{ t.id }}">
-      <span class="pick-name">{{ t.modelName }}</span>
-      <span class="chip chip-{{ typeKey(t.type.name) }}">{{ t.type.name }}</span>
+      <span class="pick-name">{{ t.name }}</span>
+      <span class="chip chip-{{ typeKey(t.type) }}">{{ t.type }}</span>
     </label>
     }
     @if (!activeTrucks().length) {
@@ -64,7 +64,7 @@
       </div>
 
       <div class="gantt-track"
-        [style.height.px]="station.lanes * laneHeight + 4">
+        [style.height.px]=" laneHeight + 4">
 
         @for (slot of station.slots; track $index) {
         <div
@@ -74,7 +74,6 @@
           [class.large]="slot.truck.type === 'large'"
           [style.left.%]="pct(slot.startTime)"
           [style.width.%]="pct(slot.endTime - slot.startTime)"
-          [style.top.px]="slot.lane * laneHeight + 4"
           [title]="slot.truck.name + ' · ' + slot.startTime + '–' + slot.endTime + ' min'">
 
           <span class="gantt-bar-label">{{ slot.truck.name }}</span>

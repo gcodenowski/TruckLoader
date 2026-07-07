@@ -12,17 +12,26 @@ export interface User {
   username: string;
 }
 //truck type
+export type TruckTypeKey = "small" | "medium" | "large";
 export interface TruckType {
-  id: string;
+  id: TruckTypeKey;
   name: "Small" | "Medium" | "Large";
 }
 //truck
 export interface Truck {
   id: number;
-  modelName: string;
-  registration?: string;
-  type: TruckType;
-  isActive: boolean;
+  name: string;
+  type: TruckTypeKey;
+}
+//trucks list response
+export interface TrucksListResponse {
+  message: string;
+  result: { trucks: Truck[] };
+}
+// truck response for add/ edit/ delete
+export interface TruckResponse {
+  message: string;
+  result: { truck: Truck };
 }
 //station
 export interface Station {

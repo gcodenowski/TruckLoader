@@ -1,5 +1,4 @@
 **/.env
 **/node_modules/
 **/package-lock.json
-AGENTS.md
 scheduler/src/**/*.js

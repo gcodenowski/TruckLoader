@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 dotenv.config({
   path: path.resolve(__dirname, '../.env'),
 });
-const dbUrl = new URL(process.env.DEV_DATABASE_URL || '');
+const dbUrl = new URL(process.env.DATABASE_URL || '');
 
 const dbConfig = {
   username: dbUrl.username,
@@ -35,7 +35,7 @@ const dbConfig = {
     min: parseInt(process.env.DB_POOL_MIN || "0", 10),
     acquire: parseInt(process.env.DB_POOL_ACQUIRE_MS || "30000", 10),
     idle: parseInt(process.env.DB_POOL_IDLE_MS || "10000", 10),
-    evict: parseInt(process.env.DB_POOL_EVICS_MS || "1000", 10)
+    evict: parseInt(process.env.DB_POOL_EVICT_MS || "1000", 10)
   },
   dialectOptions: {
     application_name: process.env.APP_NAME,

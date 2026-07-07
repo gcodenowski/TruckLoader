@@ -23,7 +23,7 @@ repo/
 
 **Pre-gateway note**: This repo used a monorepo-by-branch approach where each service lived on a separate branch. The gateway was introduced to merge services onto one branch while keeping them as independent processes. Each service still works standalone (`cd scheduler && npm run dev`).
 
-**`.gitignore` includes `AGENTS.md`** — use `git add --force` to track changes.
+**`AGENTS.md` is tracked in git and committed with the codebase** — keep it up to date as the project evolves.
 
 Runs entirely on localhost — no cloud or staging environment. The gateway is the public entry point at `http://localhost:3000`. Individual services run on internal ports (scheduler: 3001, user: 3002).
 
@@ -38,6 +38,8 @@ Runs entirely on localhost — no cloud or staging environment. The gateway is t
 | Typecheck service | service dir | `npx tsc --noEmit` |
 
 No build step — `tsx` runs TS directly. Scheduler's dev server exits with code 1 if DB connection fails. No test runner configured.
+
+> **Note**: `npm run dev` at root tries to start all three services (gateway, scheduler, user). The `dev:user` script will fail until the user-service branch is merged in — see issues. If you only need scheduler, run the services individually or comment out the user entry in `package.json`'s `dev` script.
 
 ## Module system
 
@@ -100,8 +102,12 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/truckloader
 
 ## Existing controllers (`controllers/v2/`)
 
-- **`scheduler.ts`** — `schedule` method. Validates `{ trucks: [...] }` payload, then runs NEH heuristic. Stations hard-coded: Heavy → Medium → Light → Tiny. Truck types: `small`, `medium`, `large`.
+- **`scheduler.ts`** — `schedule` method. Accepts optional `{ trucks: [...] }` payload; if omitted, pulls non-deleted trucks from the database. Runs NEH heuristic. Stations hard-coded: Heavy → Medium → Light → Tiny. Truck types: `small`, `medium`, `large`.
 - **`trucks.ts`** — CRUD on `trucks` table. Methods: `list` (GET), `add` (POST), `update` (PUT + `:id`), `remove` (DELETE + `:id`). Controllers read `req.params.id` directly.
+
+## Agent behaviour
+
+- **Do not edit files directly** unless explicitly asked. Only read, search, and suggest code changes. Let the user apply edits themselves.
 
 ## NEH scheduling core (`src/core/flowshop.ts`)
 

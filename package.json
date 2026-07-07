@@ -1,0 +1,24 @@
+{
+    "name": "truckloader",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "concurrently -n gw,sch,usr -c red,blue,green \"npm run dev:gateway\" \"npm run dev:scheduler\" \"npm run dev:user\"",
+        "dev:gateway": "tsx watch gateway/src/app.ts",
+        "dev:scheduler": "cd scheduler && npm run dev",
+        "dev:user": "cd user && npm run dev"
+    },
+    "dependencies": {
+        "cors": "^2.8.6",
+        "express": "^5.2.1",
+        "http-proxy-middleware": "^4.2.0"
+    },
+    "devDependencies": {
+        "concurrently": "^9.1.0",
+        "tsx": "^4.22.4",
+        "typescript": "^6.0.3",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/node": "^25.9.3"
+    }
+}

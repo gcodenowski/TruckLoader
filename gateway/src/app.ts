@@ -3,15 +3,21 @@
 import express from "express";
 import cors from "cors";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 
-app.use(cors({
-    origin: "http://localhost:4200", // For connection with angular
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true
-}));
+if (process.env.NODE_ENV !== "production") {
+    app.use(cors({
+        origin: "http://localhost:4200",
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+        credentials: true
+    }))
+}
 
 const schedulerProxy = createProxyMiddleware({
     target: "http://localhost:3002",
@@ -23,13 +29,22 @@ const userProxy = createProxyMiddleware({
     changeOrigin: true
 })
 
+// API proxy
 app.use((req, res, next) => {
     if (req.path.startsWith("/api/v1")) {
         return userProxy(req, res, next);
     }
     // Default: v2 and everything else goes to scheduler
     return schedulerProxy(req, res, next);
-})
+});
+
+// Serve built frontend assets
+app.use(express.static(path.resolve(__dirname, "../../frontend/dist/depot-scheduler/browser")));
+
+// Catch-all, let Angular handle client side routes
+app.get("*", (_req, res) => {
+    res.sendFile(path.resolve(__dirname, "../../frontend/dist/depot-scheduler/browser/index.html"));
+});
 
 const port = Number(process.env.PORT) || 3000;
 

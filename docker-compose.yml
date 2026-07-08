@@ -16,6 +16,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - app-network
 
   scheduler:
     build:
@@ -28,6 +30,8 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/scheduler
       PORT: 3002
     command: sh -c "npx sequelize-cli db:migrate && node dist/app.js"
+    networks:
+      - app-network
 
   user:
     build:
@@ -43,6 +47,8 @@ services:
       DEFAULT_USERNAME: ${DEFAULT_USERNAME:-admin}
       DEFAULT_PASSWORD: ${DEFAULT_PASSWORD:-admin}
     command: sh -c "npm run db:migrate && node dist/app.js"
+    networks:
+      - app-network
 
   gateway:
     build:
@@ -57,6 +63,11 @@ services:
       NODE_ENV: production
       USER_SERVICE_URL: http://user:3001
       SCHEDULER_SERVICE_URL: http://scheduler:3002
+    networks:
+      - app-network
 
 volumes:
   pgdata:
+networks:
+  app-network:
+    driver: bridge

@@ -34,3 +34,16 @@ if ! docker compose version >/dev/null 2>&1; then
     echo "Docker Compose is required, update docker desktop to a recent version"
     exit 1
 fi
+
+echo "Docker is ready — launching the app..."
+
+# create an env from an example file
+cp -n .env.example .env 2>/dev/null || true
+docker compose up
+
+echo ""
+echo "=== TruckLoader is running ==="
+echo "  Open http://localhost:3000 in your browser"
+echo "  Log in with username: admin, password: admin"
+echo ""
+echo "To stop the app, press Ctrl+C"

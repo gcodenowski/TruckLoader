@@ -1,5 +1,11 @@
 # TruckLoader Backend — Agent Guide
 
+> **Generated using:**
+> - OpenCode. (2026). Big Pickle (opencode/big-pickle) [Large language model]. https://opencode.ai
+> - Qwen Team. (2025). Qwen3-Coder [Large language model]. Alibaba Cloud. https://qwenlm.github.io/blog/qwen3-coder/
+>
+> This file serves as a documentation reference for both AI agents and human developers.
+
 **Do not write files unless explicitly asked.** Only read, search, and suggest unless instructed otherwise.
 
 ## Project structure

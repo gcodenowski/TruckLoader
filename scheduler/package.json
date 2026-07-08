@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "nodemon --watch src --ext ts --exec tsx src/app.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "db:migrate": "sequelize-cli db:migrate"
+    "db:migrate": "sequelize-cli db:migrate",
+    "build": "tsc",
+    "start": "node dist/app.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

@@ -32,7 +32,12 @@
 @if (error()) {
 <div class="error-banner"><i class="ti ti-alert-triangle"></i> {{ error() }}</div>
 }
-
+<!--
+AI-generated/adapted code begins here.
+Generated with assistance from ChatGPT (OpenAI, 2026).
+Source: https://chatgpt.com/c/6a453100-0810-83eb-b43d-43169ae6dcb5
+See the reference list and Appendix A for the full conversation.
+-->
 @if (result().length) {
 
 <div class="gantt-card">
@@ -90,7 +95,9 @@
   </div>
 </div>
 
-} @else if (!loading()) {
+}
+//ai generated content ends here 
+ @else if (!loading()) {
 <div class="no-data">
   <i class="ti ti-calendar-off"></i>
   <div class="no-data-title">No schedule generated yet</div>

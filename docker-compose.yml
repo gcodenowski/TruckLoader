@@ -39,9 +39,9 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/user
       PORT: 3001
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-do-not-use-in-production}
       DEFAULT_USERNAME: ${DEFAULT_USERNAME:-admin}
-      DEFAULT_PASSWORD: ${DEFAULT_PASSWORD}
+      DEFAULT_PASSWORD: ${DEFAULT_PASSWORD:-admin}
     command: sh -c "npm run db:migrate && node dist/app.js"
 
   gateway:

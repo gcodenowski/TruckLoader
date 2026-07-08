@@ -20,6 +20,10 @@ COPY user/package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
+COPY user/.sequelizerc ./
+COPY user/src/configs/postgres.cjs ./src/configs/postgres.cjs
+COPY user/src/database/migrations/ ./src/database/migrations/
+COPY user/src/database/seeders/ ./src/database/seeders/
 
 EXPOSE 3001
 CMD ["node", "dist/app.js"]

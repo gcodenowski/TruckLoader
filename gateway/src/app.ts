@@ -42,7 +42,7 @@ app.use((req, res, next) => {
 app.use(express.static(path.resolve(__dirname, "../../frontend/dist/depot-scheduler/browser")));
 
 // Catch-all, let Angular handle client side routes
-app.get("*", (_req, res) => {
+app.use((_req, res) => {
     res.sendFile(path.resolve(__dirname, "../../frontend/dist/depot-scheduler/browser/index.html"));
 });
 

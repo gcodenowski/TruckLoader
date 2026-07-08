@@ -23,8 +23,10 @@ if ! command -v docker >/dev/null 2>&1; then
             echo "  (then log out and back in)"
             ;;
         *) # falls here if os==windows OR any other unrecognised OS
-            echo "Download Docker Desktop from"
+            echo "1. Download Docker Desktop from"
             echo "  https://docs.docker.com/desktop/setup/install/windows-install/"
+            echo "2. After installing, open PowerShell in this folder and run:"
+            echo "  docker compose up"
             ;;
         esac
         exit 1

@@ -7,11 +7,14 @@
 ```
 scheduler/            # microservice: scheduling (port 3002)
 user/                 # microservice: user/auth (port 3001)
-gateway/src/app.ts    # transparent proxy — deps in root package.json, no own tsconfig
+gateway/              # proxy + frontend server — deps in root package.json, no own tsconfig
 frontend/             # Angular 21.2 standalone, git subtree
+docker-compose.yml    # Orchestrates postgres + all 3 services
+init-dbs.sh           # Creates scheduler/user databases on first postgres start
+install.sh            # Bare-metal setup script (incomplete — WIP)
 ```
 
-Each microservice has its own `package.json`, `tsconfig.json`, `.sequelizerc`, and `nodemon.json`.
+Each microservice has its own `package.json`, `tsconfig.json`, `.sequelizerc`, `Dockerfile`, and `nodemon.json`.
 
 ## Ports
 
@@ -20,31 +23,35 @@ Each microservice has its own `package.json`, `tsconfig.json`, `.sequelizerc`, a
 | Gateway | 3000 | Public entrypoint |
 | User | 3001 | Internal |
 | Scheduler | 3002 | Internal |
-| Frontend | 4200 | |
+| Frontend | 4200 | Dev server only; production frontend served by gateway |
 
-## Gateway routing
+## Gateway
 
 - `/api/v1/*` → user (3001)
 - `/api/v2/*` and everything else → scheduler (3002)
-
-CORS: `http://localhost:4200` only.
+- All other routes → serves built Angular frontend (`frontend/dist/`)
+- SPA catch-all sends `index.html` for Angular client-side routes (`/login`, `/trucks`, etc.)
+- CORS only enabled in development (`NODE_ENV !== "production"`). Prod is same-origin.
 
 ## Commands
 
 | Action | From | Command |
 |--------|------|---------|
-| Start all backend | root | `npm run dev` |
-| Scheduler only | `scheduler/` | `npm run dev` |
-| User only | `user/` | `npm run dev` |
-| Gateway only | root | `npm run dev:gateway` |
+| Start all backend (dev) | root | `npm run dev` |
+| Scheduler only (dev) | `scheduler/` | `npm run dev` |
+| User only (dev) | `user/` | `npm run dev` |
+| Gateway only (dev) | root | `npm run dev:gateway` |
 | Typecheck service | service dir | `npx tsc --noEmit` |
+| Build service | service dir | `npm run build` |
 | Run migrations | service dir | `npm run db:migrate` |
+| Start production | service dir | `npm start` |
+| Launch everything | root | `docker compose up` |
 
 Root `npm run dev` uses `concurrently` with colored prefixes: `gw` (red), `sch` (blue), `usr` (green).
 
-No build step — `tsx` runs TS directly. No tests configured.
-
 **User service only:** `db:migrate` also runs `db:seed:all`. Seeds require `DEFAULT_USERNAME` and `DEFAULT_PASSWORD` in `.env`.
+
+**Dev vs production:** Dev uses `tsx`/`nodemon` (no build step). Production builds with `tsc` and runs compiled JS via `node dist/app.js`. Both services now have `"build": "tsc"` and `"start": "node dist/app.js"` scripts. No tests configured.
 
 ## ESM
 
@@ -78,6 +85,8 @@ User seeder also needs `DEFAULT_USERNAME` and `DEFAULT_PASSWORD`.
 
 Dotenv is loaded in `src/configs/postgres.ts` (and `postgres.cjs`), **not** in `app.ts`.
 
+**Root `.env` (Docker Compose):** A separate `.env` at the repo root supplies `${JWT_SECRET}`, `${DEFAULT_USERNAME}`, `${DEFAULT_PASSWORD}` to `docker-compose.yml`. `.env.example` shows the shape (tracked in git).
+
 ## Database & Sequelize
 
 - Sequelize 6 + PostgreSQL via `DATABASE_URL`.
@@ -107,6 +116,29 @@ export default function (
 ```
 
 Models are default-exported functions — the auto-loader calls `modelModule.default(sequelize, DataTypes)`.
+
+## Docker
+
+`docker compose up` launches postgres + all 3 services. Seamless for a marker with Docker Desktop — no Node.js or PostgreSQL install needed.
+
+**Files:**
+
+| File | Purpose |
+|------|---------|
+| `scheduler/Dockerfile` | Multi-stage: build TS → run compiled JS. Port 3002. |
+| `user/Dockerfile` | Same pattern. Port 3001. |
+| `gateway/Dockerfile` | Multi-stage: builds Angular frontend, then runs the proxy with `tsx`. Port 3000. |
+| `docker-compose.yml` | Postgres + all 3 services. Migrations run on startup. |
+| `init-dbs.sh` | Creates `scheduler` and `user` databases when postgres initialises. |
+
+**Key details:**
+- All Dockerfiles use `node:22-slim` (Debian-based, has build tools for native modules like `bcrypt`).
+- `.env` files are **not** baked into images — all config comes from `docker-compose.yml` `environment:`.
+- Services connect to postgres via Docker's internal DNS: `postgres` hostname resolves to the postgres container.
+- Each service runs migrations in its `command:` before starting the app.
+- Docker Compose reads `${JWT_SECRET}` and `${DEFAULT_PASSWORD}` from a root `.env` file (see `.env.example`).
+- The gateway container sets `NODE_ENV=production`, disabling CORS (frontend is same-origin).
+- A named volume `pgdata` persists the database across container restarts.
 
 ## API routes
 

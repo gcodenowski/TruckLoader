@@ -3,11 +3,11 @@ FROM node:22-slim AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY user/package*.json ./
 RUN npm install
 
-COPY tsconfig.json ./
-COPY src/ ./src/
+COPY user/tsconfig.json ./
+COPY user/src/ ./src/
 
 RUN npm run build
 
@@ -16,7 +16,7 @@ FROM node:22-slim AS runtime
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY user/package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist

@@ -55,6 +55,8 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: production
+      USER_SERVICE_URL: http://user:3001
+      SCHEDULER_SERVICE_URL: http://scheduler:3002
 
 volumes:
   pgdata:

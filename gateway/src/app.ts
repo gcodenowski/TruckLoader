@@ -19,13 +19,16 @@ if (process.env.NODE_ENV !== "production") {
     }))
 }
 
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL || "http://localhost:3001";
+const SCHEDULER_SERVICE_URL = process.env.SCHEDULER_SERVICE_URL || "http://localhost:3002";
+
 const schedulerProxy = createProxyMiddleware({
-    target: "http://localhost:3002",
+    target: SCHEDULER_SERVICE_URL,
     changeOrigin: true
 })
 
 const userProxy = createProxyMiddleware({
-    target: "http://localhost:3001",
+    target: USER_SERVICE_URL,
     changeOrigin: true
 })
 

@@ -29,12 +29,14 @@ const userProxy = createProxyMiddleware({
     changeOrigin: true
 })
 
-// API proxy
+// API proxy — only handle /api/* paths, let everything else through to the frontend
 app.use((req, res, next) => {
+    if (!req.path.startsWith("/api")) {
+        return next();
+    }
     if (req.path.startsWith("/api/v1")) {
         return userProxy(req, res, next);
     }
-    // Default: v2 and everything else goes to scheduler
     return schedulerProxy(req, res, next);
 });
 

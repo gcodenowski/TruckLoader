@@ -46,8 +46,11 @@ export class SchedulesComponent {
     }
     return marks;
   }
+  // AI-generated/adapted code begins here.
+  // Generated with assistance from ChatGPT (OpenAI, 2026).
+  // Source: https://chatgpt.com/c/6a453100-0810-83eb-b43d-43169ae6dcb5
 
-  // generate a list of rows, one for each station, with the slots assigned to lanes
+  // group the slots by station and sort them by start time
   stationRows() {
     let slotsByStation = new Map<string, any[]>();
 
@@ -56,18 +59,21 @@ export class SchedulesComponent {
     for (let i = 0; i < allSlots.length; i++) {
       let slot = allSlots[i];
       let stationName = slot.station.type;
+
       if (!slotsByStation.has(stationName)) {
         slotsByStation.set(stationName, []);
       }
+
       slotsByStation.get(stationName)!.push(slot);
     }
 
-    // for each station, assign the slots to lanes so that they don't overlap
+    // create rows for each station
     let rows = [];
+
     for (let [stationName, stationSlots] of slotsByStation) {
-      // sort the slots by start time so we can assign them to lanes in order
+      // sort slots by start time
       stationSlots.sort((a, b) => a.startTime - b.startTime);
-      // add the station row to the list of rows, including the station name, slots, and number of lanes
+
       rows.push({
         name: stationName,
         slots: stationSlots,
@@ -76,6 +82,8 @@ export class SchedulesComponent {
 
     return rows;
   }
+
+  // AI-generated/adapted code ends here.
 
   // toggle the picked state of a truck when the checkbox is clicked
   togglePick(truckId: string, checked: boolean) {

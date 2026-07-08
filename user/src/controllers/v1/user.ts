@@ -1,9 +1,7 @@
 import type { Request } from "express";
 import bcrypt from "bcrypt";
-import * as userQ from '../../database/queries/users.js';
-
-
 import jwt from 'jsonwebtoken';
+import db from "../../database/models/index.js";
 // import  UserHelper from "../../service/user";
 
 export default class UserController {
@@ -34,7 +32,7 @@ export default class UserController {
 
 async function login(username: string, password: string): Promise<{ token: string; id: number; username: string }> {
   try {
-    const user = await userQ.findOne({ username }); // find the user row from the db using username
+    const user = await (db.User as any).findOne({ where: { username }, raw: true });
     if (!user) { // if the user is not present throw error
       throw new Error('Invalid username or password');
     }

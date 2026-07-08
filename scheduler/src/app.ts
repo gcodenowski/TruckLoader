@@ -44,7 +44,7 @@ const port = Number(process.env.PORT) || 3000;
 
 async function start(): Promise<void> {
   try {
-    await db.sequelize.authenticate();
+    await (db.sequelize as import("sequelize").Sequelize).authenticate();
     console.log("Database connected");
   } catch (err) {
     console.error("Database connection failed:", err);

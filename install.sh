@@ -37,10 +37,10 @@ if ! docker compose version >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "Docker is ready — launching the app..."
+echo "Docker is ready, launching the app..."
 
-# create an env from an example file
-cp -n .env.example .env 2>/dev/null || true
+# Default credentials are admin/admin, no .env file needed.
+# Override via root .env file if desired (see .env.example).
 docker compose up
 
 echo ""

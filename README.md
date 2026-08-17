@@ -1,10 +1,8 @@
 # Truck Loader Project  
 
-Group 3 - CO7051 Software Studio  
-
-This is a group project for CO7051 aimed at creating a microservice  
+This is a group project aimed at creating a microservice  
 web app that's supposed to efficiently manage truck loading in a  
-logistical setting using a variant of a job-shop scheduling algorithm.  
+logistical setting using a variant of a flow-shop scheduling algorithm.  
 
 Group Members:  
 
@@ -24,7 +22,7 @@ Node.js and PostgreSQL.
 ## Project's Architecture
 
 The project is microservice-based.
-There are two main microservices:
+There are two main microservices:  
 **-User Service**  
 **-Scheduler Service**  
 
